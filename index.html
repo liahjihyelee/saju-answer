@@ -888,6 +888,74 @@ body.has-flag .topbar{padding-top:22px}
 .mbody .chap-body .tcap { font-size: 10.5px; letter-spacing: .12em; color: var(--gold); margin: 14px 0 6px }
 .mbody .chap-body .tnote { font-size: 11px; color: var(--muted-2); margin: 6px 0 14px; line-height: 1.75 }
 
+/* ============================================================
+   v3.1 — 1차 피드백 반영
+   ① Ⅰ·Ⅱ·Ⅲ 구분과 볼드 ② 유료 표 머리글 ③ 5개 장 ●○ 한 줄 정렬
+   ============================================================ */
+
+/* --- ① 무료 진단: 섹션 구분과 볼드 --- */
+.prose .sec{padding-top:6px}
+.prose .sec + .sec{
+  margin-top:46px;padding-top:38px;border-top:1px solid var(--line);
+  background:linear-gradient(180deg,rgba(201,164,91,.045),transparent 90px);
+  margin-left:-20px;margin-right:-20px;padding-left:20px;padding-right:20px;
+  border-radius:2px;
+}
+.prose .sec + .sec .no{
+  display:inline-flex;align-items:center;gap:10px;margin-bottom:16px;
+}
+.prose .sec + .sec .no::after{
+  content:"";flex:1;height:1px;min-width:36px;
+  background:linear-gradient(90deg,rgba(201,164,91,.38),rgba(201,164,91,0));
+}
+.prose .sec .no::before{
+  content:"";width:5px;height:5px;border-radius:50%;background:var(--gold);
+  box-shadow:0 0 8px rgba(201,164,91,.55);
+}
+.prose .sec h3{font-size:22.5px;margin-bottom:19px}
+.prose p b{color:#FFF6E4;font-weight:600;background:linear-gradient(180deg,transparent 62%,rgba(201,164,91,.16) 62%);padding:0 1px}
+.prose p em{color:var(--gold-soft)}
+
+/* --- ② 유료 표: 머리글 가운데 · 한 줄 · 가로 스크롤 --- */
+.mbody .chap-body .tblwrap{overflow-x:auto;-webkit-overflow-scrolling:touch;margin:8px 0 16px}
+.mbody .chap-body .tblwrap table{margin:0;min-width:100%}
+.mbody .chap-body table th{
+  text-align:center;white-space:nowrap;font-weight:500;color:var(--muted);
+  border-bottom:1px solid var(--line);padding:8px 8px;font-size:10.5px;letter-spacing:.02em;
+  vertical-align:middle;
+}
+.mbody .chap-body table td{padding:9px 8px;vertical-align:top;line-height:1.55}
+.mbody .chap-body table td:first-child{white-space:nowrap;color:var(--paper)}
+.mbody .chap-body table td.up,.mbody .chap-body table td.hold,.mbody .chap-body table td.down{
+  text-align:center;white-space:nowrap;font-size:13px;
+}
+.mbody .chap-body table tr:first-child th:first-child{border-top-left-radius:8px}
+.mbody .chap-body .tcap{margin:12px 0 6px}
+.mbody .chap-body .tnote{margin:6px 0 16px}
+
+/* --- ③ 5개 장 ●○: 한 줄짜리 고정 열 --- */
+.toc li{align-items:flex-start;gap:9px}
+.toc li .dotline{
+  flex:0 0 12px;width:12px;display:inline-block;text-align:center;
+  font-size:9.5px;line-height:1.9;letter-spacing:0;color:var(--muted-2);
+}
+.toc li .dotline.on{color:var(--gold)}
+.toc li > span:not(.dotline):not(.tagpeek){flex:1 1 auto;min-width:0;line-height:1.75}
+.toc .tagpeek{margin-left:4px;line-height:1.5;align-self:flex-start}
+.card .chaps li{align-items:flex-start;gap:7px}
+.card .chaps li b.dot{
+  flex:0 0 11px;width:11px;display:inline-block;text-align:center;
+  font-size:8.5px;line-height:1.9;font-weight:400;color:var(--gold);padding-top:0;
+}
+.card .chaps li.lockdot b.dot{color:var(--muted-2);opacity:.6}
+.card .chaps li span{flex:1 1 auto;min-width:0}
+.ld-tocrow{align-items:flex-start}
+.ld-tocrow .n{flex:0 0 12px;width:12px;display:inline-block;text-align:center;font-size:9.5px;line-height:1.9;padding-top:0}
+
+/* --- ④ 입력: 시간 확인 줄 --- */
+#timeEcho{min-height:17px;margin-top:7px;color:var(--muted-2)}
+#timeEcho b{color:var(--gold-soft);font-weight:600}
+
 </style>
 <!-- ============================================================
      GA4 계측 (개인정보 없음)
@@ -966,10 +1034,11 @@ body.has-flag .topbar{padding-top:22px}
         <span class="colon">:</span>
         <input type="text" id="fMi" inputmode="numeric" maxlength="2" placeholder="00" aria-label="분">
       </div>
+      <p class="hint" id="timeEcho" aria-live="polite"></p>
       <label class="check">
         <input type="checkbox" id="fNoTime"><span class="box"></span>태어난 시간 모름
       </label>
-      <p class="hint" id="timeHint">오전 12시는 자정, 오후 12시는 정오입니다. 시간을 모르면 시주를 비우고 알 수 있는 범위만 읽습니다.</p>
+      <p class="hint" id="timeHint">오전 12시는 자정, 오후 12시는 정오입니다. 오후 16:00처럼 24시간으로 적어도 같은 시각으로 계산합니다.</p>
     </div>
 
     <div class="field">
@@ -1921,6 +1990,20 @@ var SAJU = (function () {
   }
 
   /* ---------- 대운 ---------- */
+  /* 율리우스일 → 날짜 */
+  function ymdFromJdn(j) {
+    var a = j + 32044;
+    var b = Math.floor((4 * a + 3) / 146097);
+    var c = a - Math.floor(146097 * b / 4);
+    var d2 = Math.floor((4 * c + 3) / 1461);
+    var e = c - Math.floor(1461 * d2 / 4);
+    var m2 = Math.floor((5 * e + 2) / 153);
+    var day = e - Math.floor((153 * m2 + 2) / 5) + 1;
+    var mon = m2 + 3 - 12 * Math.floor(m2 / 10);
+    var yr = 100 * b + d2 - 4800 + Math.floor(m2 / 10);
+    return { y: yr, m: mon, d: day };
+  }
+
   function buildDaewoon(o, pillars, monthIdx, solarYear, clockAbs, yearIdx, jeol) {
     var yangYear = (yearIdx % 10) % 2 === 0;
     var male = o.gender === 'M';
@@ -1930,8 +2013,11 @@ var SAJU = (function () {
     var tAbs = absOf(target.y, target);
     var diffDays = Math.abs(tAbs - clockAbs) / 1440;
     var startAge = diffDays / 3;
+    /* 대운이 시작되는 해는 "태어난 날 + 대운수"의 달력 연도다.
+       예전에는 출생연도 + 내림(대운수)를 썼기 때문에 12월생 등에서 한 해씩 어긋났다. */
+    var startDate = ymdFromJdn(jdn(y, o.m, o.d) + Math.round(startAge * 365.2425));
     var list = [], i, idx;
-    for (i = 0; i < 8; i++) {
+    for (i = 0; i < 10; i++) {
       idx = ((monthIdx + (forward ? i + 1 : -(i + 1))) % 60 + 60) % 60;
       var ageFrom = Math.floor(startAge) + i * 10;
       list.push({
@@ -1941,12 +2027,13 @@ var SAJU = (function () {
         ganSipsin: sipsin(pillars.day.gan, idx % 10),
         unsung: unsung(pillars.day.gan, idx % 12),
         ageFrom: ageFrom, ageTo: ageFrom + 9,
-        yearFrom: y + ageFrom, yearTo: y + ageFrom + 9
+        yearFrom: startDate.y + i * 10, yearTo: startDate.y + i * 10 + 9
       });
     }
     return {
       forward: forward, direction: forward ? '순행' : '역행',
-      startAge: startAge, startAgeText: (Math.floor(startAge) + '세'), refJeol: target, diffDays: diffDays, list: list
+      startAge: startAge, startAgeText: (Math.floor(startAge) + '세'),
+      startDate: startDate, refJeol: target, diffDays: diffDays, list: list
     };
   }
 
@@ -3326,11 +3413,17 @@ var PROD = (function () {
   }
 
   /* ================= 평생 대운 ================= */
+  /* 10년의 이름은 나이에서 나온다. 고정 배열을 쓰면 4~13세 구간이 '20대'가 되는 어긋남이 생긴다. */
+  function ageLabel(d, i) {
+    if (!d) return (i + 1) + '번째 10년';
+    if (d.ageTo < 20) return '초년';
+    return (Math.floor(((d.ageFrom + d.ageTo) / 2) / 10) * 10) + '대';
+  }
+
   function life(chart) {
     var dw = chart.daewoon.list;
     var st = stem(chart);
     var chapters = [];
-    var labels = ['초년', '20대', '30대', '40대', '50대 이후'];
     for (var i = 0; i < 5; i++) {
       var d = dw[i];
       var ps = [];
@@ -3359,22 +3452,26 @@ var PROD = (function () {
       ps.push(onel('<b>한 줄</b> — ' + d.ageFrom + '~' + d.ageTo + '세, ' + DAEUN_SIPSIN[d.ganSipsin] + '.'));
       chapters.push({
         kicker: d.ageFrom + '~' + d.ageTo + '세 · ' + d.yearFrom + '~' + d.yearTo,
-        title: labels[i] + ' — ' + DAEUN_SIPSIN[d.ganSipsin],
+        title: ageLabel(d, i) + ' — ' + DAEUN_SIPSIN[d.ganSipsin],
         html: ps.join('')
       });
     }
 
     /* 5행 표 */
-    function findAge(fn) {
-      for (var k = 0; k < dw.length; k++) if (fn(dw[k])) return dw[k].ageFrom + '~' + dw[k].ageTo + '세';
+    function findAge(fn, minAge) {
+      for (var k = 0; k < dw.length; k++) {
+        if (fn(dw[k]) && dw[k].ageFrom >= (minAge || 0)) return dw[k].ageFrom + '~' + dw[k].ageTo + '세';
+      }
       return '시기를 특정하지 않습니다';
     }
+    var retire = null;
+    for (var q = 0; q < dw.length; q++) if (dw[q].ageFrom >= 55) { retire = dw[q]; break; }
     var rows = [
-      ['결혼', findAge(function (d) { return ['정재', '정관', '정인'].indexOf(d.ganSipsin) >= 0; }), si(chart) === '정관' || si(chart) === '정재' ? '제도로 들어가는 힘이 일지에 있습니다' : '사람이 먼저, 제도가 나중입니다'],
-      ['내 집', findAge(function (d) { return S.JI_EL[d.ji] === 2 || S.GAN_EL[GAN.indexOf(d.gan)] === 2; }), chart.elements.counts[2] >= 2 ? '토가 강해 실물 감각이 있습니다' : '토가 얇아 판단보다 시기가 중요합니다'],
+      ['결혼', findAge(function (d) { return ['정재', '정관', '정인'].indexOf(d.ganSipsin) >= 0; }, 20), si(chart) === '정관' || si(chart) === '정재' ? '제도로 들어가는 힘이 일지에 있습니다' : '사람이 먼저, 제도가 나중입니다'],
+      ['내 집', findAge(function (d) { return S.JI_EL[d.ji] === 2 || S.GAN_EL[GAN.indexOf(d.gan)] === 2; }, 25), chart.elements.counts[2] >= 2 ? '토가 강해 실물 감각이 있습니다' : '토가 얇아 판단보다 시기가 중요합니다'],
       ['자식', chart.rows.hour ? (chart.rows.hour.unsung + ' · ' + chart.rows.hour.jiSipsin) : '시간을 알면 정확해집니다', chart.rows.hour ? '시주로 읽는 자리입니다' : '시주가 비어 있습니다'],
-      ['은퇴', dw[6] ? dw[6].ageFrom + '~' + dw[6].ageTo + '세' : dw[5].ageFrom + '~' + dw[5].ageTo + '세', dw[6] ? dw[6].ganji + ' 대운 — ' + DAEUN_SIPSIN[dw[6].ganSipsin] : '갈무리하는 시기'],
-      ['황금기', findAge(function (d) { return d.unsung === '제왕' || d.unsung === '건록'; }), '힘이 가장 세게 쓰이는 구간']
+      ['은퇴', retire ? retire.ageFrom + '~' + retire.ageTo + '세' : '시기를 특정하지 않습니다', retire ? retire.ganji + ' 대운 — ' + DAEUN_SIPSIN[retire.ganSipsin] : '갈무리하는 시기'],
+      ['황금기', findAge(function (d) { return d.unsung === '제왕' || d.unsung === '건록'; }, 15), '힘이 가장 세게 쓰이는 구간']
     ];
     var tableHTML = tbl(['기점', '시기', '근거'], rows);
     chapters[4].html += '<div class="chap"><small>인생의 다섯 기점</small>언제, 무엇이 오는가</div>' + tableHTML + p('시기는 구간으로만 말합니다. 같은 대운이라도 사람마다 그 안에서 움직이는 때가 다릅니다. 이 표는 “언제쯤”을 잡는 지도이고, 확정은 아닙니다.');
@@ -3690,8 +3787,8 @@ var PROD = (function () {
 var WORKER_URL = 'https://saju-answer-llm.liahjihyelee.workers.dev';
 
 var API = (function () {
-  /* Gemini 2.5 Flash 는 4,000자 남짓을 15~25초에 쓴다. 그보다 넉넉히 잡는다. */
-  var TIMEOUT = { free: 32000, paid: 45000, guijin: 32000 };
+  /* 장별 호출은 가장 느린 장 하나를 기다린다. 재시도까지 감안해 여유를 둔다. */
+  var TIMEOUT = { free: 32000, paid: 55000, guijin: 32000 };
 
   /* ---------- 기본 ---------- */
   function trimUrl(u) {
@@ -3710,19 +3807,32 @@ var API = (function () {
       .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
   }
 
-  /* 평문 → <p>. 이미 HTML(<p>)이면 그대로 둔다. */
+  /* 평문 → <p>. 여기서 되살리는 태그는 <b> 하나뿐이다.
+     나머지는 먼저 escape 하고, 짝이 맞는 <b>...</b> 만 태그로 돌려준다(스크립트 주입 차단). */
+  function inlineBold(t) {
+    var s = String(t == null ? '' : t);
+    var out = '';
+    var re = /<b>([\s\S]*?)<\/b>/g;
+    var last = 0, m;
+    while ((m = re.exec(s))) {
+      out += esc(s.slice(last, m.index));
+      out += '<b>' + esc(m[1].replace(/<[^>]*>/g, '')) + '</b>';
+      last = m.index + m[0].length;
+    }
+    return out + esc(s.slice(last));
+  }
+
   function textToHtml(t) {
     var s = String(t == null ? '' : t).trim();
     if (!s) return '';
-    if (/<(p|div|ul|table|b|em|br)\b/i.test(s)) return s;
+    /* 이미 조립된 HTML(내장 생성기·표·행동 박스)은 건드리지 않는다 */
+    if (/<(p|div|ul|table)\b[^>]*>/i.test(s)) return s;
     return s.split(/\n{2,}/).map(function (par) {
-      return '<p>' + esc(par).replace(/\n/g, '<br>') + '</p>';
+      return '<p>' + inlineBold(par).replace(/\n/g, '<br>') + '</p>';
     }).join('');
   }
   function asHtml(v) {
-    var s = String(v == null ? '' : v).trim();
-    if (!s) return '';
-    return /<(p|div|ul|table|b|em|br)\b/i.test(s) ? s : textToHtml(s);
+    return textToHtml(v);
   }
 
   function post(path, body, ms) {
@@ -3820,7 +3930,7 @@ var API = (function () {
     if (!tb || !tb.head || !tb.rows) return '';
     var h = '';
     if (tb.caption) h += '<div class="tcap">' + esc(tb.caption) + '</div>';
-    h += '<table><tr>' + tb.head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr>';
+    h += '<div class="tblwrap"><table><tr>' + tb.head.map(function (x) { return '<th>' + esc(x) + '</th>'; }).join('') + '</tr>';
     tb.rows.forEach(function (r) {
       h += '<tr>' + r.map(function (x, i) {
         var mark = (x === '◎' || x === '○' || x === '△');
@@ -3828,7 +3938,7 @@ var API = (function () {
         return '<td' + cls + '>' + esc(x) + '</td>';
       }).join('') + '</tr>';
     });
-    h += '</table>';
+    h += '</table></div>';
     if (tb.note) h += '<p class="tnote">' + esc(tb.note) + '</p>';
     return h;
   }
@@ -3836,7 +3946,7 @@ var API = (function () {
   function tryit(actions) {
     if (!actions || !actions.length) return '';
     return '<div class="tryit"><div class="tt">이렇게 해보세요</div><ul>' +
-      actions.map(function (a) { return '<li>' + esc(a) + '</li>'; }).join('') + '</ul></div>';
+      actions.map(function (a) { return '<li>' + inlineBold(a) + '</li>'; }).join('') + '</ul></div>';
   }
 
   function chapterOf(c) {
@@ -3943,6 +4053,7 @@ var API = (function () {
     sheetLoadingHTML: sheetLoadingHTML,
     gwiLoadingHTML: gwiLoadingHTML,
     textToHtml: textToHtml,
+    inlineBold: inlineBold,
     asHtml: asHtml,
     esc: esc,
     url: function () { return trimUrl(WORKER_URL); }
@@ -4038,40 +4149,75 @@ var API = (function () {
 
   /* ============================================================
      2. 출생지 (시·군 단위 경도)
+     ------------------------------------------------------------
+     한 줄짜리 목록이다. 예전에는 광역시마다 묶음을 만들고 그 안에 같은 이름을
+     다시 넣어서(서울 → 서울) 중복처럼 보였다. 지금은 광역시 → 인구 많은 시 → 나머지 시·군 → 해외 순서로
+     이름이 한 번씩만 나온다.
      ============================================================ */
   var CITIES = [
-    ['서울', [['서울', 126.98]]],
-    ['부산', [['부산', 129.04]]],
-    ['대구', [['대구', 128.60]]],
-    ['인천', [['인천', 126.71]]],
-    ['광주', [['광주', 126.85]]],
-    ['대전', [['대전', 127.38]]],
-    ['울산', [['울산', 129.31]]],
-    ['세종', [['세종', 127.29]]],
-    ['경기', [['수원', 127.03], ['성남', 127.14], ['안양', 126.95], ['부천', 126.78], ['고양', 126.83], ['용인', 127.18], ['안산', 126.83], ['남양주', 127.22], ['평택', 127.11], ['시흥', 126.80], ['파주', 126.78], ['의정부', 127.03], ['김포', 126.72], ['광명', 126.86], ['군포', 126.94], ['오산', 127.08], ['하남', 127.21], ['이천', 127.44], ['안성', 127.28], ['양주', 127.05], ['구리', 127.13], ['포천', 127.20], ['여주', 127.63], ['동두천', 127.06], ['과천', 126.99]]],
-    ['강원', [['춘천', 127.73], ['원주', 127.95], ['강릉', 128.88], ['동해', 129.11], ['태백', 128.99], ['속초', 128.59], ['삼척', 129.17]]],
-    ['충북', [['청주', 127.49], ['충주', 127.93], ['제천', 128.19]]],
-    ['충남', [['천안', 127.16], ['공주', 127.12], ['보령', 126.61], ['아산', 127.00], ['서산', 126.45], ['논산', 127.10], ['당진', 126.63]]],
-    ['전북', [['전주', 127.15], ['군산', 126.74], ['익산', 126.96], ['정읍', 126.86], ['남원', 127.39]]],
-    ['전남', [['목포', 126.39], ['여수', 127.66], ['순천', 127.49], ['나주', 126.71], ['광양', 127.70]]],
-    ['경북', [['포항', 129.34], ['경주', 129.22], ['김천', 128.11], ['안동', 128.73], ['구미', 128.34], ['영주', 128.62], ['영천', 128.94], ['상주', 128.16], ['문경', 128.19], ['경산', 128.74]]],
-    ['경남', [['창원', 128.72], ['진주', 128.08], ['통영', 128.43], ['사천', 128.06], ['김해', 128.89], ['밀양', 128.75], ['거제', 128.62], ['양산', 129.04]]],
-    ['제주', [['제주', 126.56], ['서귀포', 126.56]]],
-    ['해외', [['도쿄', 139.69], ['오사카', 135.50], ['베이징', 116.41], ['상하이', 121.47], ['싱가포르', 103.82], ['방콕', 100.50], ['하노이', 105.83], ['뉴욕', -74.01], ['로스앤젤레스', -118.24], ['런던', -0.13], ['파리', 2.35], ['시드니', 151.21]]]
+    /* 광역시·특별시·특별자치시 */
+    ['서울', 126.98], ['부산', 129.04], ['인천', 126.71], ['대구', 128.60],
+    ['대전', 127.38], ['광주', 126.85], ['울산', 129.31], ['세종', 127.29],
+    /* 인구 많은 시 (10만 이상) */
+    ['수원', 127.03], ['용인', 127.18], ['고양', 126.83], ['창원', 128.72],
+    ['성남', 127.14], ['청주', 127.49], ['화성', 126.83], ['전주', 127.15],
+    ['천안', 127.16], ['남양주', 127.22], ['김해', 128.89], ['안산', 126.83],
+    ['평택', 127.11], ['김포', 126.72], ['시흥', 126.80], ['파주', 126.78],
+    ['의정부', 127.03], ['제주', 126.56], ['포항', 129.34], ['구미', 128.34],
+    ['양산', 129.04], ['원주', 127.95], ['진주', 128.08], ['아산', 127.00],
+    ['춘천', 127.73], ['여수', 127.66], ['순천', 127.49], ['경산', 128.74],
+    ['군포', 126.94], ['광명', 126.86], ['하남', 127.21], ['익산', 126.96],
+    ['군산', 126.74], ['경주', 129.22], ['목포', 126.39], ['거제', 128.62],
+    ['오산', 127.08], ['이천', 127.44], ['안양', 126.95], ['부천', 126.78],
+    ['강릉', 128.88], ['충주', 127.93], ['안동', 128.73], ['김천', 128.11],
+    /* 그 밖의 시·군 */
+    ['양주', 127.05], ['구리', 127.13], ['포천', 127.20], ['여주', 127.63],
+    ['동두천', 127.06], ['과천', 126.99], ['안성', 127.28], ['속초', 128.59],
+    ['동해', 129.11], ['삼척', 129.17], ['태백', 128.99], ['홍천', 127.89],
+    ['횡성', 127.99], ['영월', 128.46], ['평창', 128.39], ['정선', 128.66],
+    ['철원', 127.31], ['화천', 127.71], ['양구', 127.99], ['인제', 128.17],
+    ['고성(강원)', 128.47], ['양양', 128.62], ['제천', 128.19], ['보은', 127.73],
+    ['옥천', 127.57], ['영동', 127.78], ['진천', 127.44], ['괴산', 127.79],
+    ['음성', 127.69], ['단양', 128.37], ['공주', 127.12], ['보령', 126.61],
+    ['서산', 126.45], ['논산', 127.10], ['당진', 126.63], ['금산', 127.49],
+    ['부여', 126.91], ['서천', 126.69], ['청양', 126.80], ['홍성', 126.66],
+    ['예산', 126.85], ['태안', 126.30], ['정읍', 126.86], ['남원', 127.39],
+    ['김제', 126.88], ['완주', 127.16], ['진안', 127.42], ['무주', 127.66],
+    ['장수', 127.52], ['임실', 127.28], ['순창', 127.14], ['고창', 126.70],
+    ['부안', 126.73], ['나주', 126.71], ['광양', 127.70], ['담양', 126.99],
+    ['곡성', 127.29], ['구례', 127.47], ['고흥', 127.28], ['보성', 127.08],
+    ['화순', 126.99], ['장흥', 126.91], ['강진', 126.77], ['해남', 126.60],
+    ['영암', 126.70], ['무안', 126.48], ['함평', 126.52], ['영광', 126.51],
+    ['장성', 126.79], ['완도', 126.75], ['진도', 126.26], ['신안', 126.10],
+    ['영주', 128.62], ['영천', 128.94], ['상주', 128.16], ['문경', 128.19],
+    ['의성', 128.70], ['청송', 129.06], ['영양', 129.11], ['영덕', 129.36],
+    ['청도', 128.73], ['고령', 128.26], ['성주', 128.28], ['칠곡', 128.40],
+    ['예천', 128.45], ['봉화', 128.73], ['울진', 129.40], ['울릉·독도', 130.90],
+    ['통영', 128.43], ['사천', 128.06], ['밀양', 128.75], ['함안', 128.41],
+    ['거창', 127.91], ['합천', 128.17], ['창녕', 128.49], ['고성(경남)', 128.32],
+    ['남해', 127.89], ['하동', 127.75], ['산청', 127.87], ['함양', 127.73],
+    ['의령', 128.26], ['서귀포', 126.56],
+    /* 해외 */
+    ['도쿄', 139.69], ['오사카', 135.50], ['후쿠오카', 130.40], ['베이징', 116.41],
+    ['상하이', 121.47], ['홍콩', 114.17], ['타이베이', 121.56], ['싱가포르', 103.82],
+    ['방콕', 100.50], ['하노이', 105.83], ['호찌민', 106.63], ['마닐라', 120.98],
+    ['뉴욕', -74.01], ['로스앤젤레스', -118.24], ['샌프란시스코', -122.42], ['시애틀', -122.33],
+    ['시카고', -87.63], ['토론토', -79.38], ['밴쿠버', -123.12], ['런던', -0.13],
+    ['파리', 2.35], ['베를린', 13.40], ['프랑크푸르트', 8.68], ['암스테르담', 4.90],
+    ['취리히', 8.54], ['두바이', 55.27], ['시드니', 151.21], ['멜버른', 144.96],
+    ['오클랜드', 174.76]
   ];
 
   function buildCities() {
     var sel = document.getElementById('fCity');
-    CITIES.forEach(function (g) {
-      var og = document.createElement('optgroup');
-      og.label = g[0];
-      g[1].forEach(function (c) {
-        var o = document.createElement('option');
-        o.value = String(c[1]);
-        o.textContent = c[0];
-        og.appendChild(o);
-      });
-      sel.appendChild(og);
+    var seen = {};
+    CITIES.forEach(function (c) {
+      if (seen[c[0]]) return;
+      seen[c[0]] = 1;
+      var o = document.createElement('option');
+      o.value = String(c[1]);
+      o.textContent = c[0];
+      sel.appendChild(o);
     });
     sel.addEventListener('change', updateSolar);
   }
@@ -4247,6 +4393,7 @@ var API = (function () {
         el.style.opacity = off ? '.3' : '1';
         if (off) el.value = '';
       });
+      if (cbId === 'fNoTime') updateTimeEcho();
     });
   }
   bindNoTime('fNoTime', ['fH', 'fMi']);
@@ -4256,6 +4403,43 @@ var API = (function () {
     var h = h12 % 12;
     return ampm === 'PM' ? h + 12 : h;
   }
+
+  /* 입력한 시각을 24시간으로 바꿔 준다.
+     오후에 16을 넣어도 "오후 16:00 = 04:00 PM"으로 받는다(예전에는 1~12시만 받아 오류가 났다).
+     13~23은 AM/PM 선택과 관계없이 24시간 표기로 본다. */
+  function normalizeHour(ampm, raw) {
+    var h = Number(raw);
+    if (!isFinite(h) || h < 0 || h > 23) return null;
+    if (h >= 13) return h;              /* 13~23 = 이미 24시간 표기 */
+    if (ampm === 'PM') return (h === 0 ? 12 : h + 12);
+    return (h === 12 ? 0 : h);          /* 오전 12시 = 자정, 오전 00시 = 자정 */
+  }
+
+  /* 입력 아래에 실제로 계산될 시각을 보여 준다 */
+  function updateTimeEcho() {
+    var el = document.getElementById('timeEcho');
+    if (!el) return;
+    if (state.noTime) { el.textContent = ''; return; }
+    var hv = document.getElementById('fH').value;
+    var mv = document.getElementById('fMi').value || '0';
+    if (hv === '') { el.textContent = ''; return; }
+    var h = normalizeHour(state.ampm, hv);
+    var mi = Number(mv);
+    if (h === null || !isFinite(mi) || mi > 59) {
+      el.innerHTML = '<span style="color:#C08878">시는 0~23, 분은 0~59로 입력해 주세요</span>';
+      return;
+    }
+    var ampm = h < 12 ? '오전' : '오후';
+    var h12 = h % 12 === 0 ? 12 : h % 12;
+    el.innerHTML = (Number(hv) >= 13 && Number(hv) < 24)
+      ? '<b>' + pad(h) + ':' + pad(mi) + '</b> · ' + ampm + ' ' + pad(h12) + ':' + pad(mi) + '으로 계산합니다'
+      : '<b>' + ampm + ' ' + pad(h12) + ':' + pad(mi) + '</b>으로 계산합니다';
+  }
+  ['fH', 'fMi'].forEach(function (id) {
+    var el = document.getElementById(id);
+    if (el) el.addEventListener('input', updateTimeEcho);
+  });
+  document.getElementById('segAmpm').addEventListener('click', function () { setTimeout(updateTimeEcho, 0); });
 
   /* 예시 입력 — 개인정보가 드러나지 않는 중립 예시 */
   document.getElementById('btnDemo').addEventListener('click', function () {
@@ -4280,6 +4464,7 @@ var API = (function () {
     state.ampm = 'AM';
     document.getElementById('fCity').value = '126.98';
     updateSolar();
+    updateTimeEcho();
     startFlow(true);
   });
 
@@ -4304,9 +4489,10 @@ var API = (function () {
       var hv = document.getElementById(prefix === 'f' ? 'fH' : 'gH').value;
       var mv = document.getElementById(prefix === 'f' ? 'fMi' : 'gMi').value;
       if (hv === '' || mv === '') return { error: '태어난 시간을 입력하거나 “모름”을 골라 주세요' };
-      var h12 = +hv, mm = +mv;
-      if (isNaN(h12) || isNaN(mm) || h12 < 1 || h12 > 12 || mm > 59) return { error: '시간을 1~12시, 0~59분으로 입력해 주세요' };
-      h = hour24(prefix === 'f' ? state.ampm : state.gAmpm, h12);
+      var mm = +mv;
+      if (isNaN(mm) || mm < 0 || mm > 59) return { error: '분을 0~59로 입력해 주세요' };
+      h = normalizeHour(prefix === 'f' ? state.ampm : state.gAmpm, hv);
+      if (h === null) return { error: '시는 0~23으로 입력해 주세요 (오후 16:00 처럼 적어도 됩니다)' };
       mi = mm;
     }
     return { p: p, hour24: h, minute: mi, lunar: lunar };
@@ -4584,7 +4770,7 @@ var API = (function () {
       var p = prods[id];
       if (!p) return '';
       var chaps = p.chapters.map(function (c, i) {
-        return '<li class="' + (i < 2 ? 'open' : '') + '"><b>' + (i < 2 ? '●' : '○') + '</b><span>' + c.title + '</span></li>';
+        return '<li class="' + (i < 2 ? 'open' : 'lockdot') + '"><b class="dot" aria-hidden="true">' + (i < 2 ? '●' : '○') + '</b><span>' + c.title + '</span></li>';
       }).join('');
       return '<button class="card' + (id === 'life' ? ' life' : '') + '" data-pid="' + id + '">' +
         '<div class="row1">' +
@@ -4641,7 +4827,7 @@ var API = (function () {
     return '<div class="toc"><div class="tt">미리 보는 5가지 해답 · 지금 두 개는 열려 있습니다</div><ol>' +
       p.chapters.map(function (c, i) {
         var open = i < openCount;
-        return '<li class="' + (open ? 'open' : 'lock') + '"><span class="dotline">' + (open ? '●' : '○') + '</span><span>' + c.title + '</span>' + (open ? '<span class="tagpeek">열림</span>' : '') + '</li>';
+        return '<li class="' + (open ? 'open' : 'lock') + '"><span class="dotline' + (open ? ' on' : '') + '" aria-hidden="true">' + (open ? '●' : '○') + '</span><span class="ttl">' + c.title + '</span>' + (open ? '<span class="tagpeek">열림</span>' : '') + '</li>';
       }).join('') + '</ol></div>';
   }
 
@@ -4754,7 +4940,7 @@ var API = (function () {
     var bad = remote ? remote.bad : g.bad;
     var guideA = remote ? API.textToHtml(remote.guideA) : g.guideA;
     var guideB = remote ? API.textToHtml(remote.guideB) : g.guideB;
-    function li(t) { return '<li>' + (remote ? API.esc(t) : t) + '</li>'; }
+    function li(t) { return '<li>' + (remote ? API.inlineBold(t) : t) + '</li>'; }
 
     return '<div class="gs-card" style="padding-top:18px">' +
       '<div class="kicker">' + relLabel + ' · 쌍방 판정</div>' +
@@ -4819,18 +5005,29 @@ var API = (function () {
     window.scrollTo({ top: 0, behavior: 'smooth' });
   }
 
+  /* 공유는 받는 사람의 시점으로 쓴다. 받는 사람이 링크를 열면 자기 사주를 넣고,
+     보낸 사람과의 사이를 2분 만에 확인할 수 있다. */
+  var SHARE_URL = 'https://liahjihyelee.github.io/saju-answer/?ref=guijin&utm_source=share';
+
+  function shareText() {
+    var nm = (state.chart && state.chart.input && state.chart.input.name || '').trim();
+    var who = nm ? nm + '님' : '저';
+    return who + '에게 내가 귀인인지, 에너지를 깎는 인연인지 확인해 보세요.\n' +
+      '생년월일만 넣으면 2분이면 나옵니다.\n' + SHARE_URL;
+  }
+
   function shareIt() {
-    var txt = '내 사주에 없는 오행을 가진 사람이 내게 귀인이라고 합니다. 사주해답에서 확인해 보세요.';
+    var txt = shareText();
     trackEvent('share_click', { channel: (navigator.share ? 'web_share' : 'clipboard') });
     try {
       if (navigator.share) {
-        navigator.share({ title: '사주해답 · 귀인 분석', text: txt }).catch(function () { });
+        navigator.share({ title: '사주해답 · 귀인 확인', text: txt }).catch(function () { });
         return;
       }
     } catch (e) { }
     if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(txt).then(function () { toast('공유 문구를 복사했습니다'); }).catch(function () { toast('공유 문구를 복사했습니다'); });
-    } else { toast('공유 문구를 복사했습니다'); }
+      navigator.clipboard.writeText(txt).then(function () { toast('공유 문구와 링크를 복사했습니다'); }).catch(function () { toast('공유 문구와 링크를 복사했습니다'); });
+    } else { toast('공유 문구와 링크를 복사했습니다'); }
   }
 
   /* ============================================================
