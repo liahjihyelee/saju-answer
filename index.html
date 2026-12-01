@@ -956,6 +956,12 @@ body.has-flag .topbar{padding-top:22px}
 #timeEcho{min-height:17px;margin-top:7px;color:var(--muted-2)}
 #timeEcho b{color:var(--gold-soft);font-weight:600}
 
+/* --- ⑤ 한글 줄바꿈: 단어 중간에서 끊기지 않게 (가독성) --- */
+.prose p, .mbody .chap-body p, .gs-card p, .gs-sec p {
+  word-break: keep-all;
+  overflow-wrap: break-word;
+}
+
 </style>
 <!-- ============================================================
      GA4 계측 (개인정보 없음)
