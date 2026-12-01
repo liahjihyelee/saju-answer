@@ -2217,6 +2217,11 @@ var GEN = (function () {
     return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   }
   function p(t) { return '<p>' + t + '</p>'; }
+  /* 문장 조각이 '…다'로 끝나면 '입니다'를 붙이지 않는다 ("있다입니다" 방지) */
+  function SENT(t) {
+    t = String(t == null ? '' : t).replace(/[\s.]+$/, '');
+    return t + (/다$/.test(t) ? '.' : '입니다.');
+  }
   function pull(t) { return '<div class="pull">' + t + '</div>'; }
   function onel(t) { return '<p class="onel">' + t + '</p>'; }
   function janggi(chart) { return chart.elements.counts; }
@@ -2472,7 +2477,7 @@ var GEN = (function () {
     if (zeros.length) body += T.MISSING[zeros[0]] + ' ';
     ps.push(p(body));
     var gKey = (top.group === '비겁' ? '비견' : (top.group === '식상' ? '식신' : (top.group === '재성' ? '정재' : (top.group === '관성' ? '편관' : '정인'))));
-    ps.push(p('강점은 ' + st.strength + '입니다. 약점은 ' + st.cost + '. 그리고 ' + T.SIPSIN[gKey].cost + '입니다.'));
+    ps.push(p('강점은 ' + SENT(st.strength) + ' 약점은 ' + SENT(st.cost) + ' 그리고 ' + SENT(T.SIPSIN[gKey].cost)));
 
     /* 알아차리지 못한 이슈 */
     var issue = '';
@@ -2600,7 +2605,7 @@ var GEN = (function () {
     brAt: brAt, hasSinsal: hasSinsal, josa: josa, par: par, numKo: numKo, isBespokeChart: isBespokeChart, nicknameHtml: nicknameHtml, esc: esc, p: p, pull: pull, onel: onel, buildFree: buildFree, nickname: nickname, tags: tags,
     sinsalBox: sinsalBox, elemPanel: elemPanel, johu: johu, posRef: posRef, posRefGan: posRefGan,
     elCountText: elCountText, elSipsinGroup: elSipsinGroup, topGroup: topGroup, zeroGroup: zeroGroup,
-    relSentence: relSentence, YEAR_SIPSIN: YEAR_SIPSIN, weakestEl: weakestEl
+    relSentence: relSentence, YEAR_SIPSIN: YEAR_SIPSIN, weakestEl: weakestEl, SENT: SENT
   };
 })();
 
@@ -3322,7 +3327,7 @@ var PROD = (function () {
       else if (['정관', '편관'].indexOf(d.ganSipsin) >= 0) tryText = '한 자리에서 3년을 버티는 일입니다. 이 사주는 자리를 바꾸면 빨리 적응하지만, 빨리 적응하는 만큼 남는 것이 적습니다.';
       else if (['식신', '상관'].indexOf(d.ganSipsin) >= 0) tryText = '만든 것을 남에게 건네는 일입니다. 팔지 않더라도, 누군가 쓸 수 있게 만드는 순간 그것이 자산이 됩니다.';
       else tryText = '배운 것을 문서 하나로 바꾸는 일입니다. 이 시기에 만든 문서가 평생 명함이 됩니다.';
-      ps.push(p('조심할 것은 ' + T.SIPSIN[d.ganSipsin].cost + '입니다. 이 시기에 그 습관이 한 번 크게 드러납니다.'));
+      ps.push(p('조심할 것은 ' + G.SENT(T.SIPSIN[d.ganSipsin].cost) + ' 이 시기에 그 습관이 한 번 크게 드러납니다.'));
       ps.push(p('해볼 것은 ' + tryText));
 
       var paceText;
