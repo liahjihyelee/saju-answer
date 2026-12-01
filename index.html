@@ -866,6 +866,19 @@ body.has-flag .topbar{padding-top:22px}
 }
 
 </style>
+<!-- ============================================================
+     GA4 계측 (개인정보 없음)
+     · 속성: 사주해답 / 웹 스트림: 사주해답 베타 / 측정 ID: G-TKLH3K0HRH
+     · 이름, 정확한 생년월일·시간은 전송하지 않습니다. 나이는 구간값만 씁니다.
+     ============================================================ -->
+<script async src="https://www.googletagmanager.com/gtag/js?id=G-TKLH3K0HRH"></script>
+<script>
+  window.dataLayer = window.dataLayer || [];
+  function gtag(){ (window.dataLayer = window.dataLayer || []).push(arguments); }
+  gtag('js', new Date());
+  gtag('config', 'G-TKLH3K0HRH', { anonymize_ip: true, send_page_view: false });
+</script>
+
 </head>
 <body class="has-flag">
 <div class="demo-flag">지인 베타 버전 · 결제는 실제로 이루어지지 않습니다</div>
@@ -1144,21 +1157,6 @@ body.has-flag .topbar{padding-top:22px}
 
 <div class="toast" id="toast"></div>
 
-
-<!-- ============================================================
-     GA4 계측 (개인정보 없음)
-     · GA4_MEASUREMENT_ID 를 실제 값으로 바꾸고 아래 주석을 풀면 수집이 시작됩니다.
-     · 이름, 정확한 생년월일·시간은 전송하지 않습니다. 나이는 구간값만 씁니다.
-     ============================================================ -->
-<script>
-  window.dataLayer = window.dataLayer || [];
-  function gtag(){ (window.dataLayer = window.dataLayer || []).push(arguments); }
-  gtag('js', new Date());
-  gtag('config', 'G-XXXXXXXXXX', { anonymize_ip: true, send_page_view: false });
-</script>
-<!--
-<script async src="https://www.googletagmanager.com/gtag/js?id=G-XXXXXXXXXX"></script>
--->
 
 <script>
 /* ---------- terms.js ---------- */
@@ -3679,7 +3677,7 @@ var PROD = (function () {
         · 나이는 '20대 후반' 같은 구간값만 보낸다
         · 유입 경로는 URL 파라미터로만 판별한다
      ============================================================ */
-  var GA4_MEASUREMENT_ID = 'G-XXXXXXXXXX';   /* ← 실제 측정 ID로 교체 */
+  var GA4_MEASUREMENT_ID = 'G-TKLH3K0HRH';   /* 사주해답 속성 · 사주해답 베타 스트림 */
 
   var TRACK_DEBUG = [];
   function trackEvent(name, params) {
