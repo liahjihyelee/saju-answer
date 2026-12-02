@@ -5404,7 +5404,7 @@ var API = (function () {
     }
 
     /* 로딩 → 제1장 교체. 실패하면 내장 제1장으로 조용히 돌아간다. */
-    openSheet(API.sheetLoadingHTML(p, '이 사주의 다섯 장을 쓰고 있습니다…'));
+    openSheet(API.sheetLoadingHTML(p, '이 사주의 제1장을 쓰고 있습니다…'));
     API.paid(state.chart, id, 'preview', CURRENT_YEAR).then(function (res) {
       openSheet(previewSheet(p, id, res.chapters, res.lockHook));
     }).catch(function (e) {
