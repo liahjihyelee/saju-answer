@@ -933,24 +933,42 @@ body.has-flag .topbar{padding-top:22px}
 .mbody .chap-body .tcap{margin:12px 0 6px}
 .mbody .chap-body .tnote{margin:6px 0 16px}
 
-/* --- ③ 5개 장 ●○: 한 줄짜리 고정 열 --- */
+/* --- ③ 5개 장 ●○: 글자 폭과 무관하게 같은 세로줄에 찍는다 ---
+   ●(U+25CF)와 ○(U+25CB)는 폰트마다 폭이 달라 열이 어긋난다. 글자는 읽기용으로만 남기고
+   점은 CSS로 그려서 열린 장·잠긴 장의 점 중심이 정확히 같은 x에 오게 한다. */
 .toc li{align-items:flex-start;gap:9px}
 .toc li .dotline{
-  flex:0 0 12px;width:12px;display:inline-block;text-align:center;
-  font-size:9.5px;line-height:1.9;letter-spacing:0;color:var(--muted-2);
+  position:relative;flex:0 0 12px;width:12px;height:22px;display:block;
+  font-size:0;line-height:0;color:transparent;letter-spacing:0;
 }
-.toc li .dotline.on{color:var(--gold)}
+.toc li .dotline::before{
+  content:"";position:absolute;left:50%;top:11px;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;
+  border-radius:50%;border:1px solid rgba(237,230,216,.42);box-sizing:border-box;background:transparent;
+}
+.toc li .dotline.on::before{background:var(--gold);border-color:var(--gold);box-shadow:0 0 7px rgba(201,164,91,.5)}
 .toc li > span:not(.dotline):not(.tagpeek){flex:1 1 auto;min-width:0;line-height:1.75}
 .toc .tagpeek{margin-left:4px;line-height:1.5;align-self:flex-start}
 .card .chaps li{align-items:flex-start;gap:7px}
 .card .chaps li b.dot{
-  flex:0 0 11px;width:11px;display:inline-block;text-align:center;
-  font-size:8.5px;line-height:1.9;font-weight:400;color:var(--gold);padding-top:0;
+  position:relative;flex:0 0 11px;width:11px;height:17px;display:block;
+  font-size:0;line-height:0;font-weight:400;color:transparent;letter-spacing:0;
 }
-.card .chaps li.lockdot b.dot{color:var(--muted-2);opacity:.6}
+.card .chaps li b.dot::before{
+  content:"";position:absolute;left:50%;top:8.5px;width:4px;height:4px;margin:-2px 0 0 -2px;
+  border-radius:50%;border:1px solid var(--gold);box-sizing:border-box;background:var(--gold);
+}
+.card .chaps li.lockdot b.dot::before{background:transparent;border-color:rgba(237,230,216,.34)}
 .card .chaps li span{flex:1 1 auto;min-width:0}
 .ld-tocrow{align-items:flex-start}
-.ld-tocrow .n{flex:0 0 12px;width:12px;display:inline-block;text-align:center;font-size:9.5px;line-height:1.9;padding-top:0}
+.ld-tocrow .n{
+  position:relative;flex:0 0 12px;width:12px;height:19px;display:block;
+  font-size:0;line-height:0;color:transparent;text-align:center;
+}
+.ld-tocrow .n::before{
+  content:"";position:absolute;left:50%;top:9px;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;
+  border-radius:50%;border:1px solid rgba(237,230,216,.34);box-sizing:border-box;background:transparent;
+}
+.ld-tocrow .n.on::before{background:var(--gold);border-color:var(--gold)}
 
 /* --- ④ 입력: 시간 확인 줄 --- */
 #timeEcho{min-height:17px;margin-top:7px;color:var(--muted-2)}
@@ -972,6 +990,49 @@ body.has-flag .topbar{padding-top:22px}
 .mbody .upsell-t { font-family:var(--serif); font-size:17px; line-height:1.62; color:var(--paper); margin-bottom:8px }
 .mbody .upsell-d { font-size:11.5px; line-height:1.85; color:var(--muted); margin-bottom:14px }
 .mbody .upsell .btn { width:100% }
+
+/* --- ④ 카드·헤더의 미리보기 안내 (v4.6: 5대 해답 중 1개 카드 · 제1장만 무료) --- */
+.hub-head .peek-line{
+  display:inline-block;margin-top:11px !important;font-size:11.5px !important;line-height:1.6;
+  letter-spacing:.01em;color:var(--gold-soft) !important;
+  border:1px solid rgba(201,164,91,.3);border-radius:8px;padding:6px 10px;background:rgba(201,164,91,.06);
+}
+.card .chaps .peeknote{margin-top:9px;font-size:10px;line-height:1.5;letter-spacing:.01em;color:var(--gold-soft)}
+
+/* --- ⑤ 귀인 결과 — 인스타 스토리·카톡 캡처용 카드 (이 카드 하나만 잘라도 되게) --- */
+.gs-card--gwi{padding:0 0 18px;border:0;background:transparent;margin-top:18px}
+.gw-card{
+  position:relative;margin:0;padding:22px 18px 16px;border-radius:18px;
+  border:1px solid rgba(201,164,91,.42);
+  background:
+    radial-gradient(120% 90% at 50% 0%, rgba(201,164,91,.16), transparent 62%),
+    linear-gradient(180deg,#171310 0%,#0E0B09 100%);
+  box-shadow:0 18px 40px -22px rgba(0,0,0,.9), inset 0 0 0 1px rgba(255,255,255,.02);
+  overflow:hidden;
+}
+.gw-card::after{content:"";position:absolute;inset:6px;border:1px solid rgba(201,164,91,.16);border-radius:13px;pointer-events:none}
+.gw-kicker{text-align:center;font-family:var(--sans);font-size:10.5px;letter-spacing:.22em;color:var(--gold-soft)}
+.gw-pair{display:flex;align-items:center;justify-content:center;gap:14px;margin:16px 0 6px}
+.gw-person{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:76px}
+.gw-person .gw-sym{font-size:26px;line-height:1.1;filter:drop-shadow(0 0 10px rgba(201,164,91,.25))}
+.gw-person b{font-family:var(--serif);font-size:20px;font-weight:400;color:var(--paper);letter-spacing:-.01em}
+.gw-person small{font-size:10px;color:var(--muted-2);letter-spacing:.08em}
+.gw-x{font-family:var(--serif);font-size:17px;color:rgba(201,164,91,.75);padding-bottom:12px}
+.gw-title{
+  text-align:center;font-family:var(--serif);font-size:21px;line-height:1.5;letter-spacing:-.02em;
+  color:#F3ECDD;margin:6px 0 16px;text-shadow:0 1px 0 rgba(0,0,0,.4);
+}
+.gw-dirs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.gw-dir{
+  display:flex;flex-direction:column;align-items:center;gap:7px;padding:11px 8px;
+  border:1px solid rgba(237,230,216,.13);border-radius:12px;background:rgba(237,230,216,.03);
+}
+.gw-dir .who{font-size:10.5px;color:var(--muted);letter-spacing:-.01em;text-align:center;line-height:1.5}
+.gw-dir .who i{font-style:normal;color:rgba(201,164,91,.8)}
+.gw-dir .vd{font-size:11.5px;padding:4px 10px;border-radius:7px;white-space:nowrap}
+.gw-mark{margin-top:15px;text-align:center;font-size:9px;letter-spacing:.28em;color:rgba(237,230,216,.34);font-family:var(--sans)}
+.gs-land{margin-top:6px;padding:13px 4px 2px;border-top:1px solid var(--line-2)}
+.gs-land .landscape{padding:6px 0 14px;font-size:15.5px;border:0;margin:0}
 
 </style>
 <!-- ============================================================
@@ -1155,6 +1216,7 @@ body.has-flag .topbar{padding-top:22px}
     <div class="kicker">해답</div>
     <h2>🧭 내 사주 맞춤<br>인생 처방전</h2>
     <p>이 사주에서만 나올 수 있는 답. 다섯 가지는 각 990원, 평생 대운 로드맵은 2,900원입니다.</p>
+    <p class="peek-line">5대 해답 중 1개 카드 · 제1장만 무료 미리보기</p>
   </div>
 
   <div class="cards" id="cardList"></div>
@@ -1168,7 +1230,7 @@ body.has-flag .topbar{padding-top:22px}
     <h3 id="gwiHead">이 사주에는<br>비어 있는 자리가 있습니다.</h3>
     <div id="gwiBody"></div>
     <button class="btn btn-sub" id="btnGwi">🔗 내 귀인인지 확인하기</button>
-    <p class="tiny">상대의 이름은 받지 않습니다. 생년월일과 시간, 관계만으로 계산합니다.</p>
+    <p class="tiny">상대방 이름은 <b style="color:var(--muted)">선택</b>입니다. 비워두면 '상대방'으로 부르고, 생년월일과 시간·관계만으로 계산합니다.</p>
   </div>
 
   <div class="foot">
@@ -1194,6 +1256,11 @@ body.has-flag .topbar{padding-top:22px}
       <div class="field" style="padding-top:16px">
         <div class="lab">내 사주</div>
         <div class="gs-me"><span id="gwiMe">—</span><b style="margin-left:auto" id="gwiMeName">나</b></div>
+      </div>
+
+      <div class="field">
+        <label for="gName">상대방 이름 <span class="opt">(선택)</span></label>
+        <input type="text" id="gName" maxlength="12" placeholder="예: 홍길동 (비워두면 '상대방')">
       </div>
 
       <div class="field">
@@ -3721,48 +3788,48 @@ var PROD = (function () {
      진단은 추상적으로 끝나기 쉽다. 각 장의 마지막은 오늘 할 수 있는 행동으로 닫는다. */
   var TRY = {
     job: [
-      ['이번 주 회의에서 결론을 말하기 전에 "내가 걱정하는 건 이거야"를 한 문장 먼저 붙여 보세요.',
-        '지난 3년간 가장 자주 들은 칭찬 한 문장을 적고, "이 일을 하면 ___가 달라집니다"로 바꿔 보세요. 그게 이력서 첫 줄입니다.',
-        '관심 산업 세 곳의 채용 공고에서 "요구하는 동사"만 뽑아 적어 보세요(설계한다·설득한다·관리한다).'],
-      ['보고는 "결론—이유—요청" 세 줄로 바꿔 보세요. 길게 설명하는 습관이 오해를 만듭니다.',
-        '부딪히는 상사를 이름 대신 조건으로 적어 보세요("결론을 안 내리는 사람"·"책임을 안 나누는 사람"). 조건으로 적으면 대처가 보입니다.',
-        '결정이 필요한 일은 회의가 끝나기 전에 "이건 제가 정하고, 보고는 이렇게 하겠습니다"로 닫으세요.'],
-      ['"옮길지 말지"를 정하는 날짜를 달력에 박아 두세요. 그 날짜가 없으면 결정은 1년을 갑니다.',
-        '올해 안에 만들 결과물 하나를 지금 정하세요(문서·프로젝트·자격). 그 하나가 다음 이동의 명분이 됩니다.',
-        '3년 뒤 있고 싶은 자리를 한 문장으로 적고, 그 자리에 있는 사람 세 명을 지금 지켜보세요.'],
-      ['회의에서 결론을 내기 전에 "이건 내가 정할 일"과 "정리만 할 일"을 종이에 나눠 적어 보세요.',
-        '이번 주에 남의 몫으로 넘어온 일 하나를, 이유를 붙여 되돌려 보세요.',
+      ['내가 힘을 쓰는 방식을 한 문장으로 적어 보세요. "나는 ___할 때 값이 나온다"가 채워지면, 그 문장에 맞는 자리를 기준으로 삼습니다.',
+        '맡은 일을 "번역하는 일·만들어 내는 일·관리하는 일"로 나눠 보세요. 이 사주가 강한 칸과 약한 칸이 보입니다.',
+        '평가받고 싶은 기준 하나를 골라, 그 기준으로 남에게 설명할 수 있는 결과물을 하나 만드세요.'],
+      ['부딪히는 상사를 이름 대신 조건으로 적어 보세요("결론을 안 내리는 사람"). 조건으로 적으면 대처가 보입니다.',
+        '보고는 결론—이유—요청 세 줄로 바꿔 보세요. 길게 설명하는 습관이 오해를 만듭니다.',
+        '부탁을 받을 때 "언제까지·무엇까지"를 먼저 정하고 수락하세요. 정하지 않고 받으면 혼자 다 하게 됩니다.'],
+      ['"옮길 조건" 세 개를 지금 적어 두세요. 조건이 없으면 결정은 1년을 갑니다.',
+        '올해 안에 만들 결과물 하나를 정하세요(문서·프로젝트·자격). 그 하나가 다음 이동의 명분이 됩니다.',
+        '3년 뒤 있고 싶은 자리를 한 문장으로 적고, 그 자리에 있는 사람 세 명을 지켜보세요.'],
+      ['맡은 일을 "내가 정할 일"과 "정리만 할 일"로 나눠 적어 보세요. 결론을 대신 내는 자리가 보입니다.',
+        '남의 몫으로 넘어온 일 하나를, 이유를 붙여 되돌려 보세요.',
         '야근한 날의 업무 목록에서 "원래 내 일이 아니었던 것"을 표시해 보세요. 숫자가 보이면 줄일 수 있습니다.'],
-      ['이번 주 회의에서 결론보다 걱정을 먼저 한 문장 말해 보세요.',
+      ['3개월 뒤 들고 갈 결과물 하나를 정하고, 그 마감을 달력에 박아 두세요.',
         '업무 목록에 "내가 안 해도 되는 일" 칸을 만들고 한 건을 넘기세요.',
-        '3개월 뒤 면담에 들고 갈 결과물 하나를 오늘 정하세요.']
+        '석 달에 한 번, 내 자리에서 내가 바꾼 것을 세 줄로 적어 두세요.']
     ],
     money: [
-      ['이번 달 카드값을 "사람·취향·공부·약속" 네 칸으로만 나눠 적어 보세요. 칸을 나누면 새는 곳에 이름이 붙습니다.',
-        '내가 설명할 수 있는 것 중 남이 돈을 낼 만한 주제 하나를 골라 30분 강의 목차를 만들어 보세요.',
-        '3만 원 이상 지출은 결제 전에 메모 한 줄. 일주일만 해도 내 패턴이 보입니다.'],
-      ['"내가 하면 되는데" 싶은 순간을 하루에 한 번 참고, 그 일을 남에게 넘겨 보세요. 시간이 곧 돈입니다.',
+      ['돈이 들어오는 길을 "월급·부수입·자산" 세 칸으로 나눠 적어 보세요. 어느 칸이 비어 있는지가 먼저 보입니다.',
+        '돈을 쓰는 기준을 "사람·취향·공부·약속" 네 칸으로 나눠 보세요. 칸을 나누면 새는 곳에 이름이 붙습니다.',
+        '내가 설명할 수 있는 것 중 남이 돈을 낼 만한 주제 하나를 골라 목차를 만들어 보세요.'],
+      ['"내가 하면 되는데" 싶은 순간을 참고, 그 일을 남에게 넘겨 보세요. 시간이 곧 돈입니다.',
         '지인 제안(지분·보증·투자)은 문서 없이는 결정하지 마세요. 좋은 사람일수록 문서가 관계를 지킵니다.',
         '사람에게 쓰는 돈은 월 예산으로 정해 두세요. 정해 두면 미덕이 되고, 안 정하면 구멍이 됩니다.'],
-      ['대운이 트이는 구간의 2년 전부터 준비할 것 하나를 지금 정하세요(자격·네트워크·현금).',
-        '올해 안에 "현금 3개월치" 목표를 숫자로 적어 두세요.',
+      ['돈이 트이는 구간의 2년 전부터 준비할 것 하나를 지금 정하세요(자격·네트워크·현금).',
+        '현금 3개월치 목표를 숫자로 적어 두세요. 회수 구간은 준비한 사람에게만 옵니다.',
         '매달 마지막 날 10분, 숫자 세는 시간을 달력에 고정하세요.'],
       ['큰 지출 앞에 하루를 두는 규칙을 지금 적어 두세요.',
         '고정비를 현금흐름의 40% 아래로 묶는 숫자를 계산해 두세요.',
-        '투자 규칙 세 줄을 종이에 적어 두세요(무엇을·얼마씩·언제 팔지). 규칙이 없으면 판단이 대신 손해를 봅니다.'],
-      ['카드값과 고정이체를 네 칸으로 나눠 적어 보세요.',
+        '투자 규칙 세 줄을 종이에 적어 두세요(무엇을·얼마씩·언제 팔지).'],
+      ['석 달 동안 새는 곳 하나를 찾아 없애는 것을 목표로 세우세요.',
         '월급날 자동이체 하나를 만드세요. 남는 돈을 기다리지 말고 먼저 빼두세요.',
-        '매달 마지막 날 10분, 숫자 세는 시간을 달력에 고정하세요.']
+        '석 달마다 숫자 점검하는 날을 달력에 고정하세요.']
     ],
     love: [
       ['지난 연애에서 "설렘"을 준 사람과 "편안함"을 준 사람을 한 명씩 적어 보세요. 두 사람의 공통점이 내가 반복하는 기준입니다.',
         '다음 만남에서는 첫인상보다 "대화가 끝난 뒤의 느낌"을 기준으로 보세요.',
         '좋아하는 사람에게 3주 안에 한 번은 내 이야기를 먼저 꺼내세요.'],
       ['싸운 뒤 결론을 말하기 전에 "나는 지금 서운한 게 아니라 무서운 거야"처럼 감정 이름을 먼저 말해 보세요.',
-        '결론을 말할 때 이유를 한 줄 붙이는 연습을 오늘부터 하세요. 이유가 없으면 결론이 통보가 됩니다.',
+        '결론을 말할 때 이유를 한 줄 붙이는 연습을 하세요. 이유가 없으면 결론이 통보가 됩니다.',
         '집안일·돈·시간을 "담당"으로 나누고 분기마다 한 번 다시 정하세요.'],
-      ['지금 관계에서 "결혼하면 달라질 것"과 "결혼해도 안 달라질 것"을 각각 세 개씩 적어 보세요.',
-        '돈·가족·시간 세 가지를 아직 말해보지 않았다면 이번 달에 하나씩 꺼내세요.',
+      ['"결혼하면 달라질 것"과 "결혼해도 안 달라질 것"을 각각 세 개씩 적어 보세요.',
+        '돈·가족·시간 세 가지를 아직 말해보지 않았다면, 이 시기에 하나씩 꺼내세요.',
         '시기를 정할 때 대운이 아니라 "두 사람이 그 이야기를 몇 번 했는지"를 기준으로 삼으세요.'],
       ['서운한 순간에 "괜찮아" 대신 감정 이름을 말해 보세요.',
         '참은 일을 세지 말고, 그날 한 문장으로 꺼내 보세요.',
@@ -3782,9 +3849,9 @@ var PROD = (function () {
         '준비의 해에는 문서(사업계획·계약서·가격표)를, 실행의 해에는 하나만 하세요.',
         '6개월 뒤 접을 기준도 함께 적어 두세요. 기준이 있으면 오래 붙들지 않습니다.'],
       ['가격표에 범위·기간·횟수를 함께 적어 보세요.',
-        '"아니다"라고 말해 줄 사람 한 명을 이번 달에 만나세요.',
+        '"아니다"라고 말해 줄 사람 한 명을 만나세요.',
         '고정비 목록을 뽑아 하나를 없애 보세요.'],
-      ['팔 첫 상품 하나와 첫 손님 한 명을 적으세요.',
+      ['석 달 동안 팔 첫 상품 하나와 첫 손님 한 명을 정하세요.',
         '가격표와 계약서 한 장을 만드세요.',
         '3개월 뒤 접을 기준을 숫자로 적어 두세요.']
     ],
@@ -3798,24 +3865,29 @@ var PROD = (function () {
       ['조심할 달에는 새 계약을 미루고 정산하세요.',
         '흔들리는 달에는 사람을 바꾸지 마세요. 사람은 조용할 때 바꾸는 게 낫습니다.',
         '하반기에 한 번, 3일을 통째로 쉬세요.'],
-      ['이번 주에 "귀인일 수 있는 사람" 세 명에게 안부를 보내세요.',
+      ['"귀인일 수 있는 사람" 세 명에게 안부를 보내세요.',
         '새로운 사람을 찾기보다 이미 아는 사람을 한 번 더 만나세요.',
         '도움을 받으면 그 자리에서 고맙다고 말하세요. 다음 도움은 그 한 마디에서 옵니다.'],
-      ['올해의 한 문장을 오늘 쓰고, 6월에 다시 읽으세요.',
+      ['올해의 한 문장을 적고, 6월에 다시 읽으세요.',
         '그 문장과 어긋나는 약속은 거절하세요.',
         '12월에 그 문장이 맞았는지 스스로 채점해 보세요.']
     ],
     life: [
-      ['지금의 습관이 어디서 왔는지 한 번 적어 보세요. 이해하면 반복이 줄어듭니다.',
-        '부모에게 그 시절 이야기를 하나 물어보세요.'],
-      ['그 시절에 남긴 것 하나를 문서로 정리해 두세요.',
-        '배운 것 중 하나를 누군가에게 가르쳐 보세요.'],
-      ['이 10년에 남길 것을 숫자 목표 하나로 적으세요.',
-        '지금 하는 일 중 하나를 끝내세요. 미완성이 가장 많은 시간을 먹습니다.'],
-      ['사람을 기르는 일을 하나 시작하세요. 후배 한 명, 제대로 가르치는 것으로 충분합니다.',
-        '건강 검진 날짜를 달력에 박으세요. 이 시기의 비용은 몸에서 먼저 옵니다.'],
-      ['"남길 것" 목록을 만드세요. 돈보다 이름이 남는 것부터 적습니다.',
-        '돈보다 시간을 쓰고 싶은 대상을 한 명 정하세요.']
+      ['지금 반복되는 습관 하나를 골라 "누가 만든 습관인지"를 적어 보세요. 출처를 알면 그 습관을 내 것으로 다시 설계할 수 있습니다.',
+        '부모에게 그 시절의 결정 하나를 물어보세요. 그 결정이 지금 내 선택의 기본값으로 남아 있습니다.',
+        '돈·관계·일에 대한 기본값 세 개를 적고, 그중 하나를 의식적으로 바꿔 보세요.'],
+      ['지금 서 있는 자리가 "내가 세운 자리"인지 "남이 정해 준 자리"인지 적어 보세요. 이 10년의 값은 그 답에서 갈립니다.',
+        '커리어에서 옮길 조건을 세 개 적고, 그 조건이 오면 옮기는 것으로 미리 정해 두세요.',
+        '관계에서 내가 반복하는 역할(주는 쪽·맞추는 쪽)을 한 문장으로 적어 보세요.'],
+      ['수입의 몇 퍼센트를 자산으로 바꿀지 숫자로 정하세요. 이 10년은 버는 힘보다 남기는 구조가 값을 만듭니다.',
+        '직위보다 오래 남을 전문성 하나를 정하고, 그 분야의 결과물을 쌓으세요.',
+        '가족과의 시간을 협상 가능한 일정이 아니라 고정 일정으로 달력에 박으세요.'],
+      ['남길 것 목록을 만드세요. 돈보다 이름이 남는 것부터 적습니다.',
+        '지금 하는 일 중 하나를 끝내세요. 미완성이 가장 많은 시간을 먹습니다.',
+        '사람을 기르는 일을 하나 시작하세요. 후배 한 명, 제대로 가르치는 것으로 충분합니다.'],
+      ['지금 대운에서 자산으로 바꿀 결정 하나를 먼저 하세요. 버는 일보다 남기는 결정이 이 대운의 값입니다.',
+        '이 대운에서 커리어의 이름을 붙일 결과물 하나를 정하고, 마감을 정하세요.',
+        '관계에서 거리를 둘 사람과 더 가까워질 사람을 각각 한 명씩 정하세요.']
     ]
   };
 
@@ -3933,12 +4005,12 @@ var PROD = (function () {
     /* pairScore(x, y) = "y가 x에게 얼마나 채워 주는가" */
     var themToMe = S.pairScore(A, B);   /* 상대 → 나 */
     var meToThem = S.pairScore(B, A);   /* 나 → 상대 */
-    var nA = nameA || '나', nB = nameB || '상대';
-    function subj(n) { return n === '상대' ? '상대방' : n; }
+    var nA = nameA || '나', nB = nameB || '상대방';
+    function subj(n) { return (n === '상대' || n === '상대방') ? '상대방' : n; }
     function nom(n) { return josa(subj(n), '이', '가'); }
     function top(n) { return josa(subj(n), '은', '는'); }
     function dat(n) { return subj(n) + '에게'; }
-    function hon(n) { return n === '상대' ? '상대방' : n + ' 님'; }
+    function hon(n) { return (n === '상대' || n === '상대방') ? '상대방' : n + ' 님'; }
     var vMe = meToThem.verdict, vThem = themToMe.verdict;
 
     /* 관계 정체 한 줄 */
@@ -4028,10 +4100,10 @@ var PROD = (function () {
    값이 있으면: 원국·표는 즉시 그리고, 산문/미리보기/귀인만
    서버에서 받아 교체한다. 실패하면 조용히 내장 결과로 돌아간다.
 
-   v4.4 — 같은 명식은 두 번 부르지 않는다.
-   · 무료 진단·유료 장을 localStorage 에 캐시한다(키: saju_v45_ + 명식 + 상품).
-   · 유료는 preview(앞 2장) → rest(뒤 3장)로 나눠 부르고, 1~2장은 캐시 그대로 쓴다.
-     그래서 미리보기로 본 두 장과 결제 후의 두 장이 글자 단위로 같다.
+   v4.6 — 미리보기는 제1장 하나다. 결제하면 2~5장만 이어 받는다.
+   · 같은 명식은 두 번 부르지 않는다. 유료·귀인 결과도 localStorage 에 캐시한다.
+   · 유료는 preview(제1장) → rest(제2~5장)로 나눠 부르고, 1장은 캐시 그대로 쓴다.
+   · 귀인은 두 명식 + 관계 + 이름으로 캐시한다. 같은 상대를 다시 보면 0회 호출.
    ============================================================ */
 var WORKER_URL = 'https://saju-answer-llm.liahjihyelee.workers.dev';
 
@@ -4142,7 +4214,7 @@ var API = (function () {
      같은 명식·같은 상품을 다시 열 때 Gemini 를 다시 부르지 않는다.
      키 = 버전 + 명식의 정규화 값 + 상품. 프롬프트·문장 규칙이 바뀌면 CACHE_VER 를 올린다.
      저장한 값은 화면에 그대로 넣을 수 있는 HTML 조각이다(열 때 0ms). */
-  var CACHE_VER = 'saju_v45_';
+  var CACHE_VER = 'saju_v46_';
   var CACHE_MAX = 24;   /* 명식·상품 조합 24개까지만 들고 있다(오래된 것부터 버린다). */
 
   function ls() {
@@ -4207,18 +4279,18 @@ var API = (function () {
     };
   }
 
-  /* 상품 캐시 쓰기 — start=2(뒤 3장)이면 앞 1~2장을 지우지 않고 뒤에 붙인다.
-     그래서 미리보기로 본 1~2장과 결제 후의 1~2장이 글자 단위로 같다. */
+  /* 상품 캐시 쓰기 — start=1(제2~5장)이면 제1장을 지우지 않고 뒤에 붙인다.
+     그래서 미리보기로 본 제1장과 결제 후의 제1장이 글자 단위로 같다. */
   function cachePut(chart, productId, data) {
     data = data || {};
     var key = chartKey(chart, productId);
     var old = readJSON(key) || {};
-    var start = data.start === 2 ? 2 : 0;
+    var start = data.start === 1 ? 1 : 0;
     var chapters = [];
-    if (start === 2 && old.chapters && old.chapters.length >= 2) chapters = old.chapters.slice(0, 2);
+    if (start === 1 && old.chapters && old.chapters.length >= 1) chapters = old.chapters.slice(0, 1);
     (data.chapters || []).forEach(function (c, i) { if (c) chapters[start + i] = c; });
     var out = {
-      ver: '4.4', ts: Date.now(), productId: productId,
+      ver: '4.6', ts: Date.now(), productId: productId,
       chapters: chapters.filter(Boolean),
       lockHook: data.lockHook || old.lockHook || '',
       lockedTitles: data.lockedTitles || old.lockedTitles || [],
@@ -4236,7 +4308,7 @@ var API = (function () {
     return o;
   }
   function freeCachePut(chart, data) {
-    var out = { ver: '4.4', ts: Date.now(), sections: (data && data.sections) || [], closing: (data && data.closing) || '' };
+    var out = { ver: '4.6', ts: Date.now(), sections: (data && data.sections) || [], closing: (data && data.closing) || '' };
     trimCache(CACHE_MAX - 1);
     writeJSON(chartKey(chart, 'free'), out);
     return out;
@@ -4315,7 +4387,9 @@ var API = (function () {
     var html = textToHtml(c.body || '');
     html += tableHtml(c.table);
     if (c.actions && c.actions.length) html += tryit(c.actions);
-    return { kicker: c.kicker || '', title: c.title || '', html: html, remote: true };
+    /* actions 는 화면(HTML)에 이미 들어갔지만, 결제 후 rest 호출에 "앞 장의 행동"으로 넘기려면
+       원본이 필요하다. 그래서 캐시에도 같이 둔다. */
+    return { kicker: c.kicker || '', title: c.title || '', html: html, actions: (c.actions || []).slice(0, 3), remote: true };
   }
 
   /* ---------- 로딩 화면 ---------- */
@@ -4341,7 +4415,7 @@ var API = (function () {
       '<div class="ld-head"><span class="ld-dot"></span>' + esc(note || '이 사주의 다섯 장을 쓰고 있습니다…') + '</div>' +
       '<p class="ld-sub">' + esc('원국과 대운은 이미 계산되었습니다. 문장을 고르는 중입니다.') + '</p>' +
       '<div class="ld-toc">' + p.chapters.map(function (c, i) {
-        return '<div class="ld-tocrow"><span class="n">' + (i < 2 ? '●' : '○') + '</span><span>' + esc(c.title) + '</span></div>';
+        return '<div class="ld-tocrow"><span class="n' + (i < 1 ? ' on' : '') + '">' + (i < 1 ? '●' : '○') + '</span><span>' + esc(c.title) + '</span></div>';
       }).join('') + '</div>' +
       '<div class="ld-bars">' +
       '<i class="ld-line" style="width:100%"></i><i class="ld-line" style="width:94%"></i>' +
@@ -4395,7 +4469,7 @@ var API = (function () {
     });
   }
 
-  /* mode: 'preview' (앞 2장) · 'rest' (뒤 3장) · 'full' (5장)
+  /* mode: 'preview' (제1장) · 'rest' (제2~5장) · 'full' (5장)
      캐시가 그 요청을 이미 덮으면 네트워크를 부르지 않는다. */
   function paid(chart, productId, mode, year, prev) {
     var cached = cacheGet(chart, productId);
@@ -4424,13 +4498,13 @@ var API = (function () {
       try { body.months = SAJU.monthTable(chart, year + 1); } catch (e) { }
     }
     if (mode === 'rest') {
-      /* 미리보기로 캐시한 1~2장을 요약으로 보낸다. 없으면 보내지 않는다(worker 가 상품 고정값만 씀). */
-      var prevList = prev || (cached && cached.chapters.length >= 2 ? prevOf(cached.chapters) : []);
+      /* 미리보기로 캐시한 제1장을 요약·행동으로 보낸다. 없으면 보내지 않는다. */
+      var prevList = prev || (cached && cached.chapters.length >= 1 ? prevOf(cached.chapters) : []);
       if (prevList.length) body.prev = prevList;
     }
     return postRetry('/api/paid-reading', body, TIMEOUT.paid).then(function (res) {
       var chapters = (res.chapters || []).map(chapterOf);
-      var startAt = res.start === 2 ? 2 : 0;
+      var startAt = res.start === 1 ? 1 : 0;
       cachePut(chart, productId, {
         chapters: chapters, start: startAt,
         lockHook: res.lockHook || '', lockedTitles: res.lockedTitles || [], closing: res.closing || ''
@@ -4444,7 +4518,24 @@ var API = (function () {
     });
   }
 
+  /* 귀인 캐시 키 — 두 명식(시간 모름 포함) + 관계 + 두 이름. 생년월일·출생지는 화면에서만 쓰고
+     키에는 명식의 결과 글자(연·월·일)와 시간 유무만 들어간다(같은 명식이면 같은 키). */
+  function gwiKey(a, b, relation, names) {
+    function part(c) {
+      var i = (c && c.input) || {};
+      var noTime = !!i.noTime;
+      return [i.y, i.m, i.d, noTime ? 'x' : i.hour24, noTime ? 'x' : i.minute, noTime ? '1' : '0', i.gender || ''].join('_');
+    }
+    return CACHE_VER + 'gwi__' + part(a) + '__' + part(b) + '__' + String(relation || '')
+      + '__' + String((names && names.a) || '').trim() + '__' + String((names && names.b) || '').trim();
+  }
+
   function guijin(a, b, relation, verdicts, names) {
+    var key = gwiKey(a, b, relation, names);
+    var hit = readJSON(key);
+    if (hit && hit.res && hit.res.title) {
+      return Promise.resolve(Object.assign({}, hit.res, { cached: true }));
+    }
     var body = {
       a: fact(a, new Date().getFullYear()),
       b: fact(b, new Date().getFullYear()),
@@ -4454,7 +4545,11 @@ var API = (function () {
       verdicts: verdicts,
       names: names
     };
-    return postRetry('/api/guijin', body, TIMEOUT.guijin);
+    return postRetry('/api/guijin', body, TIMEOUT.guijin).then(function (res) {
+      trimCache(CACHE_MAX - 1);
+      writeJSON(key, { ver: '4.6', ts: Date.now(), res: res });
+      return res;
+    });
   }
 
   return {
@@ -4466,6 +4561,7 @@ var API = (function () {
     cachePut: cachePut,
     cacheClear: cacheClear,
     chartKey: chartKey,
+    gwiKey: gwiKey,
     prevOf: prevOf,
     loadingHTML: loadingHTML,
     sheetLoadingHTML: sheetLoadingHTML,
@@ -5188,7 +5284,7 @@ var API = (function () {
       var p = prods[id];
       if (!p) return '';
       var chaps = p.chapters.map(function (c, i) {
-        return '<li class="' + (i < 2 ? 'open' : 'lockdot') + '"><b class="dot" aria-hidden="true">' + (i < 2 ? '●' : '○') + '</b><span>' + c.title + '</span></li>';
+        return '<li class="' + (i < 1 ? 'open' : 'lockdot') + '"><b class="dot" aria-hidden="true">' + (i < 1 ? '●' : '○') + '</b><span>' + c.title + '</span></li>';
       }).join('');
       return '<button class="card' + (id === 'life' ? ' life' : '') + '" data-pid="' + id + '">' +
         '<div class="row1">' +
@@ -5196,8 +5292,9 @@ var API = (function () {
         '<div class="body"><div class="ttl">' + p.title + '</div><div class="desc">' + p.sub + '</div></div>' +
         '<div class="price">' + p.price.toLocaleString() + '원<small>' + p.chars + '</small></div>' +
         '</div>' +
-        '<div class="chaps"><div class="ct">미리 보는 5가지 해답</div><ol>' + chaps + '</ol></div>' +
-        '<div class="open-peek">' + (id === 'life' ? '10년 단위로 보는 상품 · 2개 해답 무료로 먼저 읽기 →' : '2개 해답 무료로 먼저 읽기 →') + '</div>' +
+        '<div class="chaps"><div class="ct">미리 보는 5가지 해답</div><ol>' + chaps + '</ol>' +
+        '<div class="peeknote">' + (id === 'life' ? '평생 대운 로드맵 5장 중 제1장 무료 미리보기' : '5대 해답 중 1개 카드 · 제1장만 무료 미리보기') + '</div></div>' +
+        '<div class="open-peek">' + (id === 'life' ? '10년 단위로 보는 상품 · 제1장 무료로 먼저 읽기 →' : '제1장 무료로 먼저 읽기 →') + '</div>' +
         '</button>';
     }).join('');
   }
@@ -5242,7 +5339,7 @@ var API = (function () {
   }
 
   function tocHTML(p, openCount) {
-    return '<div class="toc"><div class="tt">미리 보는 5가지 해답 · 지금 두 개는 열려 있습니다</div><ol>' +
+    return '<div class="toc"><div class="tt">미리 보는 5가지 해답 · 지금 ' + (openCount === 1 ? '한 장' : openCount + '장') + '은 열려 있습니다</div><ol>' +
       p.chapters.map(function (c, i) {
         var open = i < openCount;
         return '<li class="' + (open ? 'open' : 'lock') + '"><span class="dotline' + (open ? ' on' : '') + '" aria-hidden="true">' + (open ? '●' : '○') + '</span><span class="ttl">' + c.title + '</span>' + (open ? '<span class="tagpeek">열림</span>' : '') + '</li>';
@@ -5263,18 +5360,18 @@ var API = (function () {
     });
   }
 
-  /* 미리보기 모달 — 내장 문장과 서버 문장을 같은 틀로 그린다 */
+  /* 미리보기 모달 — 제1장만 열고 2~5장을 잠근다. 내장 문장과 서버 문장을 같은 틀로 그린다 */
   function previewSheet(p, id, chapters, lockHook) {
-    var openCount = 2;
+    var openCount = 1;
     var list = canonChapters(p, chapters);
     var html = sheetHead(p) + tocHTML(p, openCount);
 
     for (var i = 0; i < openCount && i < list.length; i++) html += chapterHTML(list[i], i, true, id);
 
-    /* 잠금 영역 — 남은 장 제목·중요도는 항상 카드와 같은 값을 쓴다 */
+    /* 잠금 영역 — 남은 네 장. 제목은 항상 카드와 같은 값을 쓴다 */
     var rest = p.chapters.slice(openCount);
     if (rest.length) {
-      var hook = lockHook ? '<br>' + API.esc(lockHook) : '<br>남은 세 장에 이 사주에서만 나오는 구체적인 내용이 들어 있습니다.';
+      var hook = lockHook ? '<br>' + API.esc(lockHook) : '<br>남은 네 장에 이 사주에서만 나오는 구체적인 내용이 들어 있습니다.';
       html += '<div class="lock">' +
         '<div class="blurred" aria-hidden="true"><div class="chap-body">' + (rest[0].html || '') + '</div></div>' +
         '<div class="box"><div class="lockico">🔒</div>' +
@@ -5284,7 +5381,7 @@ var API = (function () {
     }
 
     html += '<div class="cta-area">' +
-      '<button class="btn btn-primary" data-act="checkout" data-id="' + id + '">' + p.price.toLocaleString() + '원으로 전체 열기</button>' +
+      '<button class="btn btn-primary" data-act="checkout" data-id="' + id + '">' + p.price.toLocaleString() + '원으로 나머지 네 장 열기</button>' +
       '<p class="beta-cta-note">지인 베타 기간에는 <b>결제 없이 다섯 장 전부</b> 열립니다.</p>' +
       '<div class="fine">회원가입 없이 · 결제 후 즉시 열람 · 생성 전 전액 환불</div>' +
       '</div>';
@@ -5300,12 +5397,12 @@ var API = (function () {
 
     /* 이미 본 명식·상품이면 캐시로 즉시 그린다(0ms, API 호출 0회). */
     var cached = API.cacheGet(state.chart, id);
-    if (cached && cached.chapters.length >= 2) {
+    if (cached && cached.chapters.length >= 1) {
       openSheet(previewSheet(p, id, cached.chapters, cached.lockHook));
       return;
     }
 
-    /* 로딩 → 앞 두 장 교체. 실패하면 내장 두 장으로 조용히 돌아간다. */
+    /* 로딩 → 제1장 교체. 실패하면 내장 제1장으로 조용히 돌아간다. */
     openSheet(API.sheetLoadingHTML(p, '이 사주의 다섯 장을 쓰고 있습니다…'));
     API.paid(state.chart, id, 'preview', CURRENT_YEAR).then(function (res) {
       openSheet(previewSheet(p, id, res.chapters, res.lockHook));
@@ -5355,10 +5452,10 @@ var API = (function () {
       return;
     }
 
-    /* 미리보기로 1~2장을 본 경우: 뒤 3장만 생성해 앞 두 장은 캐시 그대로 붙인다(같은 글자).
+    /* 미리보기로 제1장을 본 경우: 나머지 2~5장만 생성해 제1장은 캐시 그대로 붙인다(같은 글자).
        아직 아무것도 없는 경우: 5장을 한 번에(mode full). */
-    var mode = (cached && cached.chapters.length >= 2) ? 'rest' : 'full';
-    var note = mode === 'rest' ? '남은 세 장을 쓰고 있습니다…' : '다섯 장 전체를 쓰고 있습니다…';
+    var mode = (cached && cached.chapters.length >= 1) ? 'rest' : 'full';
+    var note = mode === 'rest' ? '남은 네 장을 쓰고 있습니다…' : '다섯 장 전체를 쓰고 있습니다…';
     openSheet(API.sheetLoadingHTML(p, note));
     API.paid(state.chart, id, mode, CURRENT_YEAR).then(function () {
       var merged = API.cacheGet(state.chart, id);
@@ -5376,9 +5473,23 @@ var API = (function () {
     return v === '귀인' ? 'vd-guijin' : (v === '반쪽귀인' ? 'vd-half' : 'vd-warn');
   }
 
-  function gwiHTML(g, nmA, relLabel, remote) {
+  /* 일간 오행 → 카드 안의 상징. 두 사람을 한 눈에 구분하기 위한 것뿐이고, 판정에는 쓰지 않는다. */
+  var EL_EMOJI = { '목': '🌳', '화': '🔥', '토': '⛰️', '금': '🪨', '수': '🌊' };
+  function elEmoji(chart) {
+    var el = chart && chart.dayMaster && chart.dayMaster.el;
+    return EL_EMOJI[el] || '✦';
+  }
+  function elName(chart) {
+    return (chart && chart.dayMaster && chart.dayMaster.el) || '';
+  }
+  /* 이름은 사람이 넣은 값이다 — 내장 생성기만으로도 화면이 그려져야 하므로 여기서 직접 escape 한다. */
+  function escText(s) {
+    return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  }
+
+  function gwiHTML(g, A, B, nmA, nmB, relLabel, remote) {
     var title = remote ? remote.title : g.title;
-    var verdictLine = remote ? remote.verdictLine : g.verdict;
     var aToB = remote ? remote.aToB : g.aToB;
     var bToA = remote ? remote.bToA : g.bToA;
     var dual = remote ? API.textToHtml(remote.dual) : g.dual;
@@ -5391,21 +5502,30 @@ var API = (function () {
     var guideB = remote ? API.textToHtml(remote.guideB) : g.guideB;
     function li(t) { return '<li>' + (remote ? API.inlineBold(t) : t) + '</li>'; }
 
-    return '<div class="gs-card" style="padding-top:18px">' +
-      '<div class="kicker">' + relLabel + ' · 쌍방 판정</div>' +
-      '<div class="gs-title">' + title + '</div>' +
-      '<p class="gs-sub">' + verdictLine + '</p>' +
-      '<div class="gs-dual">' +
-      '<div class="row"><span class="who">' + nmA + ' →</span><span>상대에게</span><span class="vd ' + verdictClass(aToB) + '">' + aToB + '</span></div>' +
-      '<div class="row"><span class="who">상대 →</span><span>' + nmA + '에게</span><span class="vd ' + verdictClass(bToA) + '">' + bToA + '</span></div>' +
+    /* ① 인스타 스토리·카톡 캡처용 카드 — 이 카드 하나만 잘라 보내도 된다. */
+    var card = '<div class="gw-card">' +
+      '<div class="gw-kicker">' + relLabel + ' · 쌍방 판정</div>' +
+      '<div class="gw-pair">' +
+      '<div class="gw-person"><span class="gw-sym">' + elEmoji(A) + '</span><b>' + escText(nmA) + '</b><small>' + elName(A) + '</small></div>' +
+      '<span class="gw-x">×</span>' +
+      '<div class="gw-person"><span class="gw-sym">' + elEmoji(B) + '</span><b>' + escText(nmB) + '</b><small>' + elName(B) + '</small></div>' +
       '</div>' +
-      '<div class="gs-sec"><div class="gt"><small>쌍방 결론</small>양쪽에서 본 이 관계</div>' + dual + '</div>' +
-      '<div class="gs-sec"><div class="gt"><small>풍경</small>만남의 자연 풍경과 내 빈칸</div>' + landscape + '</div>' +
-      '<div class="gs-sec"><div class="gt"><small>좋을 때</small>이 관계가 살아나는 순간</div><ul class="give-list">' +
+      '<div class="gw-title">' + title + '</div>' +
+      '<div class="gw-dirs">' +
+      '<div class="gw-dir"><span class="who">' + escText(nmA) + ' <i>→</i> ' + escText(nmB) + '에게</span><b class="vd ' + verdictClass(aToB) + '">' + aToB + '</b></div>' +
+      '<div class="gw-dir"><span class="who">' + escText(nmB) + ' <i>→</i> ' + escText(nmA) + '에게</span><b class="vd ' + verdictClass(bToA) + '">' + bToA + '</b></div>' +
+      '</div>' +
+      '<div class="gw-mark">사주해답 · saju-answer</div>' +
+      '</div>';
+
+    return '<div class="gs-card gs-card--gwi" style="padding-top:18px">' + card +
+      '<div class="gs-sec"><div class="gt"><small>관계</small>관계 분석</div>' + dual +
+      '<div class="gs-land">' + landscape + '</div></div>' +
+      '<div class="gs-sec"><div class="gt"><small>빛을 발할 때</small>이 관계가 빛을 발할 때</div><ul class="give-list">' +
       good.map(li).join('') + '</ul></div>' +
-      '<div class="gs-sec"><div class="gt"><small>안 맞는 순간</small>조심할 태도</div><ul class="give-list warn">' +
+      '<div class="gs-sec"><div class="gt"><small>조심할 때</small>이 관계가 조심해야 할 때</div><ul class="give-list warn">' +
       bad.map(li).join('') + '</ul></div>' +
-      '<div class="gs-sec"><div class="gt"><small>실전 가이드</small>서로를 대하는 방법</div>' +
+      '<div class="gs-sec"><div class="gt"><small>대하는 방법</small>서로를 대하는 방법</div>' +
       '<div class="gs-guide"><div class="blk">' + guideA + '</div><div class="blk">' + guideB + '</div></div></div>' +
       '<button class="btn btn-primary" data-act="share">카톡으로 결과 공유하기</button>' +
       '<button class="btn btn-ghost" style="margin-top:9px" data-act="gwiAgain">다른 사람 확인하기</button>' +
@@ -5426,25 +5546,29 @@ var API = (function () {
       city: me.input.city, lon: lon
     });
     var nmA = (me.input.name || '').trim() || '나';
-    var g = PROD.gwi(me, other, state.rel, nmA, '상대');
+    /* 상대방 이름은 선택이다. 비워두면 '상대방'으로 부른다(개인정보를 받지 않는 기본값). */
+    var nameEl = document.getElementById('gName');
+    var nmB = ((nameEl && nameEl.value) || '').trim().slice(0, 12) || '상대방';
+    var g = PROD.gwi(me, other, state.rel, nmA, nmB);
     var relLabel = { '연인': '연인·썸', '친구': '친구', '동료': '동료', '가족': '가족' }[state.rel] || '사이';
 
-    trackEvent('guijin_submit', { relation: state.rel, other_time_known: !document.getElementById('gNoTime').checked });
+    trackEvent('guijin_submit', { relation: state.rel, other_time_known: !document.getElementById('gNoTime').checked, partner_named: nmB !== '상대방' });
+    state.gwiPartner = nmB === '상대방' ? '' : nmB;
 
     var box = document.getElementById('gwiResult2');
     box.style.display = 'block';
     document.getElementById('gwiForm2').style.display = 'none';
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    if (!API_ON) { box.innerHTML = gwiHTML(g, nmA, relLabel); return; }
+    if (!API_ON) { box.innerHTML = gwiHTML(g, me, other, nmA, nmB, relLabel); return; }
 
     /* 판정은 계산이 한다(내장 g). 서버는 그 판정의 문장만 쓴다. */
     box.innerHTML = API.gwiLoadingHTML();
-    API.guijin(me, other, state.rel, { aToB: g.aToB, bToA: g.bToA }, { a: nmA, b: '상대' }).then(function (res) {
-      box.innerHTML = gwiHTML(g, nmA, relLabel, res);
+    API.guijin(me, other, state.rel, { aToB: g.aToB, bToA: g.bToA }, { a: nmA, b: nmB }).then(function (res) {
+      box.innerHTML = gwiHTML(g, me, other, nmA, nmB, relLabel, res);
     }).catch(function (e) {
       try { console.warn('[사주해답] 귀인 폴백 — 내장 생성기 사용 (' + ((e && e.message) || e) + ')'); } catch (x) { }
-      box.innerHTML = gwiHTML(g, nmA, relLabel);
+      box.innerHTML = gwiHTML(g, me, other, nmA, nmB, relLabel);
     });
   }
 
@@ -5461,7 +5585,8 @@ var API = (function () {
   function shareText() {
     var nm = (state.chart && state.chart.input && state.chart.input.name || '').trim();
     var who = nm ? nm + '님' : '저';
-    return who + '에게 내가 귀인인지, 에너지를 깎는 인연인지 확인해 보세요.\n' +
+    var to = (state.gwiPartner || '').trim();
+    return (to ? to + ' 님, ' : '') + who + '에게 내가 귀인인지, 에너지를 깎는 인연인지 확인해 보세요.\n' +
       '생년월일만 넣으면 2분이면 나옵니다.\n' + SHARE_URL;
   }
 
