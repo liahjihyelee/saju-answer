@@ -1148,7 +1148,7 @@ body.has-flag .topbar{padding-top:22px}
 
   <div class="cards" id="cardList"></div>
 
-  <p class="hub-note">결제는 회원가입 없이 이메일 또는 휴대폰만으로. 결과 링크는 30일간 다시 열 수 있습니다.
+  <p class="hub-note">결제는 회원가입 없이. 결제하면 즉시 열리고, 결과 링크는 30일간 다시 열 수 있습니다.
     <br>지인 베타 기간에는 결제 화면에서 <b style="color:var(--gold-soft)">전체 내용이 무료로 열립니다.</b></p>
 
   <!-- 귀인 -->
@@ -3955,6 +3955,11 @@ var PROD = (function () {
    배포 후 아래 한 줄만 채우고 build.py 로 다시 빌드한다.
    값이 있으면: 원국·표는 즉시 그리고, 산문/미리보기/귀인만
    서버에서 받아 교체한다. 실패하면 조용히 내장 결과로 돌아간다.
+
+   v4.4 — 같은 명식은 두 번 부르지 않는다.
+   · 무료 진단·유료 장을 localStorage 에 캐시한다(키: saju_v44_ + 명식 + 상품).
+   · 유료는 preview(앞 2장) → rest(뒤 3장)로 나눠 부르고, 1~2장은 캐시 그대로 쓴다.
+     그래서 미리보기로 본 두 장과 결제 후의 두 장이 글자 단위로 같다.
    ============================================================ */
 var WORKER_URL = 'https://saju-answer-llm.liahjihyelee.workers.dev';
 
@@ -4059,6 +4064,119 @@ var API = (function () {
 
   function warn(where, e) {
     try { console.warn('[사주해답] 해석 엔진 응답 없음 — 내장 생성기로 표시합니다 (' + where + ': ' + ((e && e.message) || e) + ')'); } catch (x) { }
+  }
+
+  /* ---------- 브라우저 캐시 (localStorage) ----------
+     같은 명식·같은 상품을 다시 열 때 Gemini 를 다시 부르지 않는다.
+     키 = 버전 + 명식의 정규화 값 + 상품. 프롬프트·문장 규칙이 바뀌면 CACHE_VER 를 올린다.
+     저장한 값은 화면에 그대로 넣을 수 있는 HTML 조각이다(열 때 0ms). */
+  var CACHE_VER = 'saju_v44_';
+  var CACHE_MAX = 24;   /* 명식·상품 조합 24개까지만 들고 있다(오래된 것부터 버린다). */
+
+  function ls() {
+    try { return (typeof localStorage !== 'undefined' && localStorage) ? localStorage : null; } catch (e) { return null; }
+  }
+
+  function chartKey(chart, productId) {
+    var i = (chart && chart.input) || {};
+    var noTime = !!i.noTime;
+    var parts = [i.y, i.m, i.d,
+      noTime ? 'x' : i.hour24, noTime ? 'x' : i.minute,
+      noTime ? '1' : '0',
+      i.gender || '', i.city || '', String(i.name || '').trim()];
+    return CACHE_VER + parts.join('_') + (productId ? '__' + productId : '');
+  }
+
+  function readJSON(key) {
+    var s = ls(); if (!s) return null;
+    try { var raw = s.getItem(key); return raw ? JSON.parse(raw) : null; } catch (e) { return null; }
+  }
+
+  function writeJSON(key, obj) {
+    var s = ls(); if (!s) return false;
+    try { s.setItem(key, JSON.stringify(obj)); return true; }
+    catch (e) {
+      /* 용량 초과(QuotaExceeded) — 오래된 항목 절반을 버리고 한 번만 다시 시도한다. */
+      try {
+        trimCache(Math.floor(CACHE_MAX / 2));
+        s.setItem(key, JSON.stringify(obj));
+        return true;
+      } catch (e2) { return false; }
+    }
+  }
+
+  function trimCache(keep) {
+    var s = ls(); if (!s) return;
+    try {
+      var rows = [];
+      for (var k = 0; k < s.length; k++) {
+        var key = s.key(k);
+        if (!key || key.indexOf(CACHE_VER) !== 0) continue;
+        var o = null;
+        try { o = JSON.parse(s.getItem(key) || 'null'); } catch (e) { o = null; }
+        rows.push({ key: key, ts: (o && o.ts) || 0 });
+      }
+      rows.sort(function (a, b) { return b.ts - a.ts; });
+      rows.slice(keep).forEach(function (r) { try { s.removeItem(r.key); } catch (e) { } });
+    } catch (e) { }
+  }
+
+  /* 상품 캐시 읽기 — 없으면 null. lockHook/closing/complete 도 함께 돌려준다. */
+  function cacheGet(chart, productId) {
+    var o = readJSON(chartKey(chart, productId));
+    if (!o || !o.chapters || !o.chapters.length) return null;
+    return {
+      chapters: o.chapters,
+      lockHook: o.lockHook || '',
+      lockedTitles: o.lockedTitles || [],
+      closing: o.closing || '',
+      complete: o.chapters.length >= 5,
+      ts: o.ts || 0
+    };
+  }
+
+  /* 상품 캐시 쓰기 — start=2(뒤 3장)이면 앞 1~2장을 지우지 않고 뒤에 붙인다.
+     그래서 미리보기로 본 1~2장과 결제 후의 1~2장이 글자 단위로 같다. */
+  function cachePut(chart, productId, data) {
+    data = data || {};
+    var key = chartKey(chart, productId);
+    var old = readJSON(key) || {};
+    var start = data.start === 2 ? 2 : 0;
+    var chapters = [];
+    if (start === 2 && old.chapters && old.chapters.length >= 2) chapters = old.chapters.slice(0, 2);
+    (data.chapters || []).forEach(function (c, i) { if (c) chapters[start + i] = c; });
+    var out = {
+      ver: '4.4', ts: Date.now(), productId: productId,
+      chapters: chapters.filter(Boolean),
+      lockHook: data.lockHook || old.lockHook || '',
+      lockedTitles: data.lockedTitles || old.lockedTitles || [],
+      closing: data.closing || old.closing || ''
+    };
+    trimCache(CACHE_MAX - 1);
+    writeJSON(key, out);
+    return out;
+  }
+
+  /* 무료 진단 캐시 — 명식만으로 키가 정해진다(상품 없음). */
+  function freeCacheGet(chart) {
+    var o = readJSON(chartKey(chart, 'free'));
+    if (!o || !o.sections || o.sections.length < 3) return null;
+    return o;
+  }
+  function freeCachePut(chart, data) {
+    var out = { ver: '4.4', ts: Date.now(), sections: (data && data.sections) || [], closing: (data && data.closing) || '' };
+    trimCache(CACHE_MAX - 1);
+    writeJSON(chartKey(chart, 'free'), out);
+    return out;
+  }
+
+  function cacheClear() {
+    var s = ls(); if (!s) return;
+    try {
+      var keys = [];
+      for (var k = 0; k < s.length; k++) { var key = s.key(k); if (key && key.indexOf(CACHE_VER) === 0) keys.push(key); }
+      keys.forEach(function (key) { try { s.removeItem(key); } catch (e) { } });
+    } catch (e) { }
   }
 
   /* ---------- 명식 직렬화 (계산은 브라우저가 이미 했다) ---------- */
@@ -4169,19 +4287,60 @@ var API = (function () {
 
   /* ---------- 공개 API ---------- */
   function free(chart, year) {
+    var cached = freeCacheGet(chart);
+    if (cached) {
+      return Promise.resolve({
+        sections: cached.sections.map(function (s, i) {
+          return { no: ['Ⅰ', 'Ⅱ', 'Ⅲ'][i] || '', title: s.title, html: textToHtml(s.body) };
+        }),
+        closing: cached.closing || '',
+        cached: true,
+        meta: {}
+      });
+    }
     var body = { chart: fact(chart, year), nickname: nicknameOf(chart), year: year };
     return postRetry('/api/free-reading', body, TIMEOUT.free).then(function (res) {
+      freeCachePut(chart, { sections: res.sections || [], closing: res.closing || '' });
       return {
         sections: (res.sections || []).map(function (s, i) {
           return { no: ['Ⅰ', 'Ⅱ', 'Ⅲ'][i] || '', title: s.title, html: textToHtml(s.body) };
         }),
         closing: res.closing || '',
+        cached: false,
         meta: res.meta || {}
       };
     });
   }
 
-  function paid(chart, productId, mode, year) {
+  function stripTags(t) {
+    return String(t == null ? '' : t).replace(/<[^>]*>/g, ' ').replace(/\s+/g, ' ').trim();
+  }
+
+  /* 앞 장 요약 — 3~5장에 "이미 한 말"을 알려 주어 반복을 막는다. */
+  function prevOf(chapters) {
+    return (chapters || []).slice(0, 2).map(function (c) {
+      return { title: c.title || '', summary: stripTags(c.html || c.body || '').slice(0, 400) };
+    });
+  }
+
+  /* mode: 'preview' (앞 2장) · 'rest' (뒤 3장) · 'full' (5장)
+     캐시가 그 요청을 이미 덮으면 네트워크를 부르지 않는다. */
+  function paid(chart, productId, mode, year, prev) {
+    var cached = cacheGet(chart, productId);
+    if (cached && cached.complete) {
+      return Promise.resolve({
+        chapters: cached.chapters, start: 0, lockHook: cached.lockHook,
+        lockedTitles: cached.lockedTitles, closing: cached.closing,
+        cached: true, meta: { model: 'cache' }
+      });
+    }
+    if (mode === 'preview' && cached && cached.chapters.length >= 2) {
+      return Promise.resolve({
+        chapters: cached.chapters.slice(0, 2), start: 0, lockHook: cached.lockHook,
+        lockedTitles: cached.lockedTitles, closing: cached.closing,
+        cached: true, meta: { model: 'cache' }
+      });
+    }
     var body = {
       chart: fact(chart, year),
       nickname: nicknameOf(chart),
@@ -4192,12 +4351,22 @@ var API = (function () {
     if (productId === 'year2027' || productId === 'newyear') {
       try { body.months = SAJU.monthTable(chart, year + 1); } catch (e) { }
     }
+    if (mode === 'rest') {
+      /* 미리보기로 캐시한 1~2장을 요약으로 보낸다. 없으면 보내지 않는다(worker 가 상품 고정값만 씀). */
+      var prevList = prev || (cached && cached.chapters.length >= 2 ? prevOf(cached.chapters) : []);
+      if (prevList.length) body.prev = prevList;
+    }
     return postRetry('/api/paid-reading', body, TIMEOUT.paid).then(function (res) {
+      var chapters = (res.chapters || []).map(chapterOf);
+      var startAt = res.start === 2 ? 2 : 0;
+      cachePut(chart, productId, {
+        chapters: chapters, start: startAt,
+        lockHook: res.lockHook || '', lockedTitles: res.lockedTitles || [], closing: res.closing || ''
+      });
       return {
-        chapters: (res.chapters || []).map(chapterOf),
-        lockedTitles: res.lockedTitles || [],
-        lockHook: res.lockHook || '',
-        closing: res.closing || '',
+        chapters: chapters, start: startAt,
+        lockHook: res.lockHook || '', lockedTitles: res.lockedTitles || [], closing: res.closing || '',
+        cached: false,
         meta: { model: res.model, provider: res.provider }
       };
     });
@@ -4221,6 +4390,11 @@ var API = (function () {
     free: free,
     paid: paid,
     guijin: guijin,
+    cacheGet: cacheGet,
+    cachePut: cachePut,
+    cacheClear: cacheClear,
+    chartKey: chartKey,
+    prevOf: prevOf,
     loadingHTML: loadingHTML,
     sheetLoadingHTML: sheetLoadingHTML,
     gwiLoadingHTML: gwiLoadingHTML,
@@ -5040,7 +5214,7 @@ var API = (function () {
     html += '<div class="cta-area">' +
       '<button class="btn btn-primary" data-act="checkout" data-id="' + id + '">' + p.price.toLocaleString() + '원으로 전체 열기</button>' +
       '<p class="beta-cta-note">지인 베타 기간에는 <b>결제 없이 다섯 장 전부</b> 열립니다.</p>' +
-      '<div class="fine">회원가입 없이 · 이메일 또는 휴대폰만 · 생성 전 전액 환불</div>' +
+      '<div class="fine">회원가입 없이 · 결제 후 즉시 열람 · 생성 전 전액 환불</div>' +
       '</div>';
     return html;
   }
@@ -5051,6 +5225,13 @@ var API = (function () {
     trackEvent('paid_preview_open', { category: id, price: p.price });
 
     if (!API_ON) { openSheet(previewSheet(p, id, null, '')); return; }
+
+    /* 이미 본 명식·상품이면 캐시로 즉시 그린다(0ms, API 호출 0회). */
+    var cached = API.cacheGet(state.chart, id);
+    if (cached && cached.chapters.length >= 2) {
+      openSheet(previewSheet(p, id, cached.chapters, cached.lockHook));
+      return;
+    }
 
     /* 로딩 → 앞 두 장 교체. 실패하면 내장 두 장으로 조용히 돌아간다. */
     openSheet(API.sheetLoadingHTML(p, '이 사주의 다섯 장을 쓰고 있습니다…'));
@@ -5083,9 +5264,21 @@ var API = (function () {
 
     if (!API_ON) { openSheet(unlockSheet(p, id, null)); return; }
 
-    openSheet(API.sheetLoadingHTML(p, '다섯 장 전체를 쓰고 있습니다…'));
-    API.paid(state.chart, id, 'full', CURRENT_YEAR).then(function (res) {
-      openSheet(unlockSheet(p, id, res.chapters));
+    /* 다섯 장이 이미 캐시에 있으면 API 를 부르지 않고 바로 연다. */
+    var cached = API.cacheGet(state.chart, id);
+    if (cached && cached.complete) {
+      openSheet(unlockSheet(p, id, cached.chapters));
+      return;
+    }
+
+    /* 미리보기로 1~2장을 본 경우: 뒤 3장만 생성해 앞 두 장은 캐시 그대로 붙인다(같은 글자).
+       아직 아무것도 없는 경우: 5장을 한 번에(mode full). */
+    var mode = (cached && cached.chapters.length >= 2) ? 'rest' : 'full';
+    var note = mode === 'rest' ? '남은 세 장을 쓰고 있습니다…' : '다섯 장 전체를 쓰고 있습니다…';
+    openSheet(API.sheetLoadingHTML(p, note));
+    API.paid(state.chart, id, mode, CURRENT_YEAR).then(function () {
+      var merged = API.cacheGet(state.chart, id);
+      openSheet(unlockSheet(p, id, merged ? merged.chapters : null));
     }).catch(function (e) {
       try { console.warn('[사주해답] 전체 개방 폴백 — 내장 생성기 사용 (' + ((e && e.message) || e) + ')'); } catch (x) { }
       openSheet(unlockSheet(p, id, null));
