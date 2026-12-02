@@ -554,7 +554,7 @@ select option{background:var(--bg-3);color:var(--paper)}
 .toc li .dotline{flex:none;width:10px;color:var(--muted-2);font-size:10px}
 .toc li.open{color:var(--paper-2)}
 .toc li.open .dotline{color:var(--gold)}
-.toc li.lock{opacity:.62}
+.toc li.toc-lock{opacity:.62}
 .toc .tagpeek{
   margin-left:auto;font-size:9.5px;letter-spacing:.06em;color:var(--gold);
   border:1px solid rgba(201,164,91,.3);border-radius:4px;padding:0 4px;flex:none;
@@ -5342,7 +5342,8 @@ var API = (function () {
     return '<div class="toc"><div class="tt">미리 보는 5가지 해답 · 지금 ' + (openCount === 1 ? '한 장' : openCount + '장') + '은 열려 있습니다</div><ol>' +
       p.chapters.map(function (c, i) {
         var open = i < openCount;
-        return '<li class="' + (open ? 'open' : 'lock') + '"><span class="dotline' + (open ? ' on' : '') + '" aria-hidden="true">' + (open ? '●' : '○') + '</span><span class="ttl">' + c.title + '</span>' + (open ? '<span class="tagpeek">열림</span>' : '') + '</li>';
+        /* 잠금 영역(.lock)과 클래스 이름이 겹치면 그 여백(-22px)이 목차 줄에 걸려 점이 어긋난다. toc-lock 으로 분리. */
+        return '<li class="' + (open ? 'open' : 'toc-lock') + '"><span class="dotline' + (open ? ' on' : '') + '" aria-hidden="true">' + (open ? '●' : '○') + '</span><span class="ttl">' + c.title + '</span>' + (open ? '<span class="tagpeek">열림</span>' : '') + '</li>';
       }).join('') + '</ol></div>';
   }
 
